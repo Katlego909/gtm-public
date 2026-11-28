@@ -1,5 +1,5 @@
 {% load static %}
-<div role="tabpanel" id="tour-panel-{{ key }}" aria-labelledby="tour-tab-{{ key }}" {{ hid }} class="tour-panel mx-3 md:mx-6 flex items-center rounded-[2.5rem] {{ bg }} px-6 md:px-14 py-12 md:py-16 lg:min-h-[740px]">
+<div role="tabpanel" id="tour-panel-{{ key }}" aria-labelledby="tour-tab-{{ key }}" {{ hid }} class="tour-panel panel-dots mx-3 md:mx-6 flex items-center rounded-[2.5rem] {{ bg }} px-6 md:px-14 py-12 md:py-16 lg:min-h-[740px]">
   <div class="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
   <div class="max-w-lg">
     <h3 class="text-3xl md:text-4xl font-bold tracking-tight leading-[1.1] text-gray-900">{{ title }}</h3>
@@ -14,8 +14,8 @@
   <!-- Complete real components, shown whole. Below desktop they keep a readable width and scroll sideways. -->
   <div class="min-w-0 overflow-x-auto lg:overflow-visible" tabindex="0" role="region" aria-label="{{ title }} screenshots">
     <div class="flex flex-col gap-4 items-start lg:items-end min-w-[520px] lg:min-w-0 w-full">
-      <img src="{% static img1 %}" width="{{ w1 }}" height="{{ h1 }}" loading="lazy" decoding="async" alt="{{ alt1 }}" class="block h-auto w-full max-w-[620px]">
-      {% if img2 %}<img src="{% static img2 %}" width="{{ w2 }}" height="{{ h2 }}" loading="lazy" decoding="async" alt="{{ alt2 }}" class="block h-auto w-full max-w-[620px]">{% endif %}
+      <div class="w-full max-w-[620px] rounded-3xl bg-white/70 p-2 ring-1 ring-gray-900/10 shadow-[0_10px_32px_rgba(0,0,0,0.10)]"><img src="{% static img1 %}" width="{{ w1 }}" height="{{ h1 }}" loading="lazy" decoding="async" alt="{{ alt1 }}" class="block h-auto w-full rounded-2xl"></div>
+      {% if img2 %}<div class="w-full max-w-[620px] rounded-3xl bg-white/70 p-2 ring-1 ring-gray-900/10 shadow-[0_10px_32px_rgba(0,0,0,0.10)]"><img src="{% static img2 %}" width="{{ w2 }}" height="{{ h2 }}" loading="lazy" decoding="async" alt="{{ alt2 }}" class="block h-auto w-full rounded-2xl"></div>{% endif %}
     </div>
   </div>
   </div>

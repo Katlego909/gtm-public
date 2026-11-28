@@ -469,3 +469,66 @@ h1, h2, h3, h4, h5, h6 {
     animation: none !important;
   }
 }
+
+/* A tab's panel fades in when it is shown; opacity only. */
+@keyframes gtm-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.tour-panel {
+  animation: gtm-rise 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-panel {
+    animation: none;
+  }
+}
+
+/* Subtle dot-grid texture for the pastel panels. Flat dots, no gradient. */
+.panel-dots {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.4' fill='%23000000' fill-opacity='.09'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+
+/* ── Landing hero dashboard: bars grow and the trend line draws itself ── */
+@keyframes gtm-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes gtm-draw {
+  to { stroke-dashoffset: 0; }
+}
+.bar-grow {
+  transform-origin: left center;
+  animation: gtm-bar-grow 800ms cubic-bezier(.2, .7, .2, 1) 500ms both;
+}
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gtm-draw 1100ms ease-out 600ms forwards;
+}
+.fade-late {
+  animation: gtm-fade-in 500ms ease-out 900ms both;
+}
+.fade-later {
+  animation: gtm-fade-in 400ms ease-out 1500ms both;
+}
+
+/* FAQ answers ease in when a question opens */
+details[open] > p {
+  animation: gtm-rise 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow,
+  .fade-late,
+  .fade-later,
+  details[open] > p {
+    animation: none;
+  }
+  .draw-line {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}

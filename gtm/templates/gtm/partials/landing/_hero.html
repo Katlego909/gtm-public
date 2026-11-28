@@ -1,7 +1,7 @@
 {% load static %}
 <section class="relative isolate mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-indigo-900 px-6 md:px-14 pt-20 md:pt-32 pb-0 overflow-hidden">
   <!-- Background: leads flow in from the left, narrow at Conversion, leak, then spread out into Delivery. Flat shapes, no text. -->
-  <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <svg data-parallax="0.18" class="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
     <g fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="2">
     <path d="M0 70 C450 70 600 175 900 175 S1350 100 1800 100"/>
     <path d="M0 110 C450 110 600 182 900 182 S1350 140 1800 140"/>
@@ -50,11 +50,11 @@
         </p>
         <div class="mt-7 flex flex-wrap items-center gap-3">
           {% if user.is_authenticated %}
-            <a href="{% url 'gtm:start' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Start an assessment</a>
-            <a href="{% url 'gtm:history' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">My assessments</a>
+            <a href="{% url 'gtm:start' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Start an assessment</a>
+            <a href="{% url 'gtm:history' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">My assessments</a>
           {% else %}
-            <a href="{% url 'account_signup' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Sign up with invite code</a>
-            <a href="{% url 'account_login' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Log in</a>
+            <a href="{% url 'account_signup' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Sign up with invite code</a>
+            <a href="{% url 'account_login' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Log in</a>
           {% endif %}
         </div>
         {% if not user.is_authenticated %}
@@ -98,22 +98,22 @@
           <div class="mt-4 grid grid-cols-2 xl:grid-cols-4 gap-3">
             <div class="rounded-2xl border border-gray-200 bg-white p-4">
               <p class="text-xs text-gray-600">Overall score</p>
-              <p class="mt-1 text-2xl font-bold text-gray-900">65<span class="text-sm font-medium text-gray-500">/100</span></p>
+              <p class="mt-1 text-2xl font-bold text-gray-900"><span data-count="65">65</span><span class="text-sm font-medium text-gray-500">/100</span></p>
               <p class="mt-1 text-xs font-medium text-green-700">+25.9 since last</p>
             </div>
             <div class="rounded-2xl border border-gray-200 bg-white p-4">
               <p class="text-xs text-gray-600">Assessments</p>
-              <p class="mt-1 text-2xl font-bold text-gray-900">6</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900"><span data-count="6">6</span></p>
               <p class="mt-1 text-xs text-gray-500">completed</p>
             </div>
             <div class="rounded-2xl border border-gray-200 bg-white p-4">
               <p class="text-xs text-gray-600">Tracked gaps</p>
-              <p class="mt-1 text-2xl font-bold text-gray-900">3</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900"><span data-count="3">3</span></p>
               <p class="mt-1 text-xs font-medium text-red-600">1 behind target</p>
             </div>
             <div class="rounded-2xl border border-gray-200 bg-white p-4">
               <p class="text-xs text-gray-600">Tasks done</p>
-              <p class="mt-1 text-2xl font-bold text-gray-900">19</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900"><span data-count="19">19</span></p>
               <p class="mt-1 text-xs text-gray-500">5.3 days on average</p>
             </div>
           </div>
@@ -123,18 +123,18 @@
               <p class="text-xs font-semibold text-gray-900">Score trend</p>
               <svg viewBox="0 0 360 150" class="mt-2 block h-auto w-full" aria-hidden="true">
                 <g stroke="#E5E7EB" stroke-width="1"><line x1="20" y1="20" x2="350" y2="20"/><line x1="20" y1="60" x2="350" y2="60"/><line x1="20" y1="100" x2="350" y2="100"/><line x1="20" y1="130" x2="350" y2="130"/></g>
-                <path d="M30 96 L105 81 L180 68 L255 71 L330 52 V130 H30 Z" fill="#FDF4EC"/>
-                <polyline points="30,96 105,81 180,68 255,71 330,52" fill="none" stroke="#B8530F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <g fill="#FFFFFF" stroke="#B8530F" stroke-width="2.5"><circle cx="30" cy="96" r="4.5"/><circle cx="105" cy="81" r="4.5"/><circle cx="180" cy="68" r="4.5"/><circle cx="255" cy="71" r="4.5"/><circle cx="330" cy="52" r="4.5"/></g>
+                <path class="fade-late" d="M30 96 L105 81 L180 68 L255 71 L330 52 V130 H30 Z" fill="#FDF4EC"/>
+                <polyline class="draw-line" pathLength="1" points="30,96 105,81 180,68 255,71 330,52" fill="none" stroke="#B8530F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="fade-later" fill="#FFFFFF" stroke="#B8530F" stroke-width="2.5"><circle cx="30" cy="96" r="4.5"/><circle cx="105" cy="81" r="4.5"/><circle cx="180" cy="68" r="4.5"/><circle cx="255" cy="71" r="4.5"/><circle cx="330" cy="52" r="4.5"/></g>
                 <g fill="#6B7280" font-size="10" text-anchor="middle"><text x="30" y="146">Jul</text><text x="105" y="146">Aug</text><text x="180" y="146">Sep</text><text x="255" y="146">Oct</text><text x="330" y="146">Nov</text></g>
               </svg>
             </div>
             <div class="rounded-2xl border border-gray-200 bg-white p-4">
               <p class="text-xs font-semibold text-gray-900">Pillar performance</p>
               <div class="mt-4 space-y-4">
-                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Demand</span><span class="font-semibold text-gray-900">67</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[67%] rounded-full bg-indigo-600"></div></div></div>
-                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Conversion</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
-                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Delivery</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Demand</span><span class="font-semibold text-gray-900">67</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="bar-grow h-2 w-[67%] rounded-full bg-indigo-600"></div></div></div>
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Conversion</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="bar-grow h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Delivery</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="bar-grow h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
               </div>
             </div>
           </div>

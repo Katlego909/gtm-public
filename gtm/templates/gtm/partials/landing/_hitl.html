@@ -1,23 +1,23 @@
-<section class="mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-sage px-6 md:px-14 py-20 md:py-28">
+<section class="panel-dots mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-sage px-6 md:px-14 py-20 md:py-28">
   <div class="max-w-7xl mx-auto">
-    <div class="grid lg:grid-cols-2 gap-6 lg:gap-16 items-end">
+    <div class="reveal grid lg:grid-cols-2 gap-6 lg:gap-16 items-end">
       <h2 class="max-w-xl text-4xl md:text-5xl font-bold tracking-tight leading-[1.05] text-gray-900">You make the call. The AI does the legwork.</h2>
       <p class="max-w-lg text-xl text-gray-800 leading-relaxed">ForgeGTM is built so a person stays in charge of every decision that matters. The AI reads, drafts and explains. It never decides for you.</p>
     </div>
 
-    <ul class="mt-12 md:mt-16 grid md:grid-cols-3 rounded-3xl border border-gray-900/5 bg-white divide-y md:divide-y-0 md:divide-x divide-gray-200">
-      <li class="p-8 md:p-10">
-        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-lilac text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="pencil" cls="h-7 w-7" %}</span>
+    <ul class="reveal reveal-delay-2 mt-12 md:mt-16 grid md:grid-cols-3 rounded-3xl border border-gray-900/5 bg-white divide-y md:divide-y-0 md:divide-x divide-gray-200">
+      <li class="group p-8 md:p-10">
+        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-lilac text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="pencil" cls="h-7 w-7" %}</span>
         <h3 class="mt-6 text-2xl font-bold text-gray-900">The AI suggests. You override.</h3>
         <p class="mt-3 text-base text-gray-700 leading-relaxed text-pretty">Upload documents and the AI proposes a score for each question, with its reasoning and a confidence level. You can change any score before it counts toward your final results.</p>
       </li>
-      <li class="p-8 md:p-10">
-        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-butter text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="shield" cls="h-7 w-7" %}</span>
+      <li class="group p-8 md:p-10">
+        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-butter text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="shield" cls="h-7 w-7" %}</span>
         <h3 class="mt-6 text-2xl font-bold text-gray-900">Agents plan. You approve.</h3>
         <p class="mt-3 text-base text-gray-700 leading-relaxed text-pretty">An agent drafts a plan with read-only tools. Nothing changes until a person approves it first, and a step counts as done only when the real task or record exists.</p>
       </li>
-      <li class="p-8 md:p-10">
-        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-blush text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="calculator" cls="h-7 w-7" %}</span>
+      <li class="group p-8 md:p-10">
+        <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-blush text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="calculator" cls="h-7 w-7" %}</span>
         <h3 class="mt-6 text-2xl font-bold text-gray-900">The numbers stay fixed.</h3>
         <p class="mt-3 text-base text-gray-700 leading-relaxed text-pretty">Scoring comes from a fixed engine, not a language model, so the same answers always give the same result. Anything the AI computes stays a draft until a teammate confirms.</p>
       </li>
