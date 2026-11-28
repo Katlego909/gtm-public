@@ -1,0 +1,10 @@
+{% autoescape off %}No ForgeGTM account for this address
+
+Someone asked to reset the password for {{ email }}, but no ForgeGTM account uses that address. If it was you, try the address you signed up with. If you don't have an account yet, you can sign up here (the closed beta needs an invite code):
+
+{{ signup_url }}
+
+If you didn't ask for this, ignore this email. Nothing has changed.
+
+© 2026 ForgeGTM. All rights reserved.
+{% endautoescape %}

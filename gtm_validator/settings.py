@@ -335,6 +335,10 @@ ACCOUNT_SIGNUP_FORM_CLASS = 'gtm.forms_beta.BetaInviteSignupForm'
 # an invite code is issued to a specific address already, so verification buys
 # nothing here and costs us the signup flow.
 ACCOUNT_EMAIL_VERIFICATION = "none"
+# allauth prefixes every auth email subject with "[<site name>] ", and with
+# django.contrib.sites not installed the site name is the request hostname.
+# Our subjects already say ForgeGTM.
+ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
 # Belt and braces for the auth flows that still send mail (password reset):
 # failures are logged, never raised. See gtm/adapters.py.
 ACCOUNT_ADAPTER = 'gtm.adapters.ForgeAccountAdapter'
