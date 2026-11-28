@@ -13,12 +13,12 @@ def cancel_assessment(request, session, session_id):
     """Cancel an in-progress assessment and remove it from history."""
     if session.is_completed:
         messages.warning(request, "Completed assessments cannot be canceled.")
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     company_label = session.company_name or "this assessment"
     session.delete()
     messages.success(request, f"Canceled {company_label}.")
-    return redirect("gtm:history")
+    return redirect("assessment_list")
 
 
 @require_POST
@@ -27,12 +27,12 @@ def delete_assessment(request, session, session_id):
     """Permanently delete a completed assessment and its results."""
     if not session.is_completed:
         messages.warning(request, "Use Cancel to remove an in-progress assessment.")
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     company_label = session.company_name or "this assessment"
     session.delete()
     messages.success(request, f"Deleted {company_label}.")
-    return redirect("gtm:history")
+    return redirect("assessment_list")
 
 
 

@@ -43,10 +43,9 @@ from ..forms import (
     StartAssessmentForm,
     INDUSTRY_OPTIONS, ROLE_OPTIONS, COUNTRY_OPTIONS, CRM_OPTIONS,
 ) # Added import
-from ..services import (_expand_gtm_jargon, _build_question_guidance, _kickoff_playbook_generation, _log_access_denied, safe_get_session_or_403, _format_band_actions_markdown, _paginated_questions, _category_step_map, _first_incomplete_step, _compute_scores, _band_for_score, _is_session_complete, _save_snapshot)
+from ..services import (_expand_gtm_jargon, _build_question_guidance, _kickoff_playbook_generation, _log_access_denied, safe_get_session_or_403, _format_band_actions_markdown, _paginated_questions, _category_step_map, _first_incomplete_step, _compute_scores, _band_for_score, _is_session_complete, _save_snapshot, _applicable_categories)
 
 from .helpers import (
-    LEGEND,
     _get_template,
     _is_htmx,
     _remember_session,
@@ -95,7 +94,7 @@ def start_assessment(request):
             request,
             "Daily limit reached. Please try again tomorrow or contact us for extended access."
         )
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     # 2) Cooldown (time between new assessments per authenticated user)
     min_seconds_between_assessments = getattr(settings, "MIN_SECONDS_BETWEEN_ASSESSMENTS", 5 * 60)
@@ -113,7 +112,7 @@ def start_assessment(request):
             request,
             f"Please wait about {minutes_left} minute(s) before starting another assessment."
         )
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     if request.method == "POST":
         form = StartAssessmentForm(request.POST)
@@ -161,7 +160,7 @@ def edit_assessment_intro(request, session_id):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     if request.method == "POST":
         original_referrer = session.referrer
@@ -187,7 +186,7 @@ def resume_assessment(request, session_id):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     step = _first_incomplete_step(session)
     session.current_step = step
@@ -207,7 +206,7 @@ def assessment_step(request, session_id, step: int):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("gtm:history")
+        return redirect("assessment_list")
 
     steps = _paginated_questions(session)
     total_steps = len(steps)
@@ -309,8 +308,10 @@ def assessment_step(request, session_id, step: int):
         for i, q in enumerate(questions)
     ]
 
-    progress_pct = int((step - 1) / total_steps * 100)
-    legend_html = "<br>".join([f"<b>{k}</b>: {v}" for k, v in LEGEND.items()])
+    pillars = [
+        {"number": n, "name": name, "state": "done" if n < step else "current" if n == step else "upcoming"}
+        for n, name in enumerate(_applicable_categories(session).values_list("name", flat=True), start=1)
+    ]
 
     # Build per-step AI document analysis URLs
     from django.urls import reverse as _reverse
@@ -330,7 +331,6 @@ def assessment_step(request, session_id, step: int):
         ai_docs_url    = _reverse('gtm:get_category_documents',     kwargs={'session_id': session.uuid, 'category': category_slug})
         ai_delete_tpl  = _reverse('gtm:delete_category_document',  kwargs={'session_id': session.uuid, 'category': category_slug, 'doc_id': '00000000-0000-0000-0000-000000000000'})
 
-    category_label = questions[0].category.name if questions else ''
     ai_panel_description = {
         'demand': 'Upload marketing plans, ICP docs, channel reports, attribution data, and CRM exports. AI will propose scores based on what it finds.',
         'conversion': 'Upload CRM pipeline reports, sales playbooks, win/loss data, and conversion analytics. AI will propose scores based on what it finds.',
@@ -354,7 +354,7 @@ def assessment_step(request, session_id, step: int):
 
     return render(request, "gtm/assessment_step.html", {
         "session": session, "form": form, "step": step, "total_steps": total_steps,
-        "progress_pct": progress_pct, "legend": mark_safe(legend_html),
+        "pillars": pillars,
         "category": questions[0].category if questions else None,
         "is_htmx": _is_htmx(request),
         "context_fields": context_fields,
@@ -367,7 +367,6 @@ def assessment_step(request, session_id, step: int):
         "ai_analyze_url": ai_analyze_url,
         "ai_docs_url": ai_docs_url,
         "ai_delete_tpl": ai_delete_tpl,
-        "ai_category_label": category_label,
         "ai_panel_description": ai_panel_description,
         "prefilled_analysis": prefilled_analysis,
     })

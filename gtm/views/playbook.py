@@ -8,7 +8,6 @@ from ..utils_async import run_in_background
 from ..utils_pdf import render_gtm_report_pdf_response
 from ..ai_services import _normalize_ai_playbook_markdown, ENRICHMENT_UNAVAILABLE
 from ..services import (
-    _kickoff_playbook_generation,
     safe_get_session_or_403,
     _format_band_actions_markdown,
     _compute_scores,
@@ -17,35 +16,6 @@ from ..services import (
 )
 
 
-def playbook_status(request, session_id):
-    """Checks if AI playbook is ready. Returns button partials for polling."""
-    # Access control: ensure user owns or is in session's workspace
-    session, is_authorized = safe_get_session_or_403(request, session_id)
-    if not is_authorized:
-        from django.http import HttpResponseForbidden
-        return HttpResponseForbidden("Access denied to this session.")
-    snap = getattr(session, "snapshot", None) or ResultSnapshot.objects.filter(session=session).first()
-
-    if snap and (snap.ai_playbook or "").strip():
-        # Playbook is ready! Return the actual button to view it.
-        return render(request, "gtm/partials/playbook_ready_button.html", {"session": session})
-
-    snap_status = getattr(snap, "ai_playbook_status", "pending") if snap else "pending"
-
-    if snap_status == "failed":
-        # Generation failed — stop polling
-        return render(request, "gtm/partials/playbook_failed_button.html", {"session": session})
-
-    if snap_status == "no_credits":
-        # Out of AI credits for this period — stop polling, distinct from "failed"
-        return render(request, "gtm/partials/playbook_limit_reached_button.html", {"session": session})
-
-    if snap and snap_status == "pending":
-        # Only kick if not already generating
-        _kickoff_playbook_generation(snap, session_id=session.uuid)
-
-    # Still generating. Return the loading state.
-    return render(request, "gtm/partials/playbook_loading_button.html", {"session": session})
 
 
 

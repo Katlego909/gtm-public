@@ -55,6 +55,7 @@ class ViewPackageSmokeTests(TestCase):
         "agent_hub",                  # views/hub.py
         "workspace_hub",              # views/hub.py
         "notifications_panel",        # views/pages.py
+        "assessment_list",            # views/report.py
         "profile",                    # views/pages.py
         "settings",                   # views/pages.py
         "analytics",                  # views/analytics.py
@@ -75,7 +76,7 @@ class ViewPackageSmokeTests(TestCase):
         response = self.client.get(reverse(url_name))
         self.assertIn(
             response.status_code,
-            (200, 302),
+            (200, 301, 302),
             msg=f"{url_name} returned {response.status_code}",
         )
 

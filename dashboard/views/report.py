@@ -5,7 +5,7 @@ from django.views.decorators.http import require_GET
 from django.views.decorators.vary import vary_on_headers
 
 from gtm.report import build_report_context
-from gtm.services import safe_get_session_or_403
+from gtm.services import assessment_history_rows, safe_get_session_or_403
 
 
 @vary_on_headers('HX-Request')
@@ -27,5 +27,19 @@ def assessment_report(request, session_id):
         'dashboard/partials/assessment_report_content.html'
         if request.htmx
         else 'dashboard/assessment_report.html'
+    )
+    return render(request, template, context)
+
+
+@vary_on_headers('HX-Request')
+@login_required
+@require_GET
+def assessment_list(request):
+    """Every assessment the user has run, with links to the report, the PDF and delete."""
+    context = {'rows': assessment_history_rows(request.user), 'page_title': 'Assessments'}
+    template = (
+        'dashboard/partials/assessment_list_content.html'
+        if request.htmx
+        else 'dashboard/assessment_list.html'
     )
     return render(request, template, context)

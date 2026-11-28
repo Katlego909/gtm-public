@@ -2,95 +2,64 @@
 {% load get_item %}
 {% block content %}
 
-<div class="app-shell max-w-4xl">
-  <!-- Progress header -->
-  <div class="mb-8">
-    <div class="flex items-end justify-between gap-4 mb-3">
-      <div>
-        <p class="text-sm font-semibold text-gray-600">Pillar {{ step }} of {{ total_steps }}</p>
-        <p class="font-heading text-2xl font-bold text-gray-900">{{ category.name }}</p>
-      </div>
-      <div class="text-right">
-        <p class="text-2xl font-bold text-indigo-600">{{ progress_pct }}%</p>
-        <p class="text-sm text-gray-600">complete</p>
-      </div>
-    </div>
+<div class="app-shell max-w-6xl">
+  <div class="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
 
-    <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress_pct }}">
-      <div class="bg-indigo-600 h-2 rounded-full" style="width: {{ progress_pct }}%"></div>
-    </div>
-  </div>
+    <!-- Pillars: where you are in the assessment -->
+    <nav aria-label="Assessment pillars" class="lg:sticky lg:top-24 lg:self-start">
+      <ol class="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-0 lg:border-l lg:border-gray-200">
+        {% for p in pillars %}
+        <li class="pillar-step" data-state="{{ p.state }}"{% if p.state == 'current' %} aria-current="step"{% endif %}>
+          {% if p.state != 'upcoming' and p.state != 'current' %}
+          <a href="{% url 'gtm:assessment_step' session.uuid p.number %}"
+             hx-get="{% url 'gtm:assessment_step' session.uuid p.number %}"
+             hx-target="#main-content" hx-select="#main-content" hx-swap="innerHTML transition:true" hx-push-url="true"
+             class="pillar-link">
+            <span class="pillar-name">{{ p.name }}</span>
+            <span class="pillar-meta">Done</span>
+          </a>
+          {% else %}
+          <div class="pillar-link">
+            <span class="pillar-name">{{ p.name }}</span>
+            {% if p.state == 'current' %}<span class="pillar-meta" id="pillar-count" aria-live="polite"></span>{% else %}<span class="pillar-meta">Next</span>{% endif %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </nav>
 
-  <!-- Main content card -->
-  <div class="app-card p-5 sm:p-8 md:p-10">
-    <p class="mb-8 pb-6 border-b border-gray-200 text-base text-gray-700 leading-relaxed">
-      Answer honestly, then rate each question from <strong>1 (No/Poor)</strong> to <strong>5 (Best-in-class)</strong>.
-      <button type="button" class="ml-1 text-indigo-700 hover:text-indigo-800 underline decoration-dotted font-medium" onclick="openLegendModal()">
-        What does 1-5 mean?
-      </button>
-    </p>
+    <div class="min-w-0">
+      <header class="mb-8">
+        <p class="whitespace-nowrap text-sm text-gray-600">Pillar {{ step }} of {{ total_steps }}</p>
+        <h1 class="font-heading text-3xl font-bold text-gray-900 mt-1">{{ category.name }}</h1>
+        <p class="mt-3 text-base text-gray-700 max-w-2xl text-pretty">Rate each statement from 1 to 5 for how true it is today. Honest low scores are what let us find the biggest gaps.</p>
+      </header>
 
-    <!-- Score guide modal -->
-    <div id="legend-modal" class="fixed inset-0 z-50 hidden" aria-hidden="true">
-      <div class="absolute inset-0 bg-black/40" onclick="closeLegendModal()"></div>
-      <div class="relative mx-auto mt-24 w-[92%] max-w-lg rounded-2xl bg-white border border-gray-200" role="dialog" aria-modal="true" aria-labelledby="legend-title">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-          <h3 id="legend-title" class="text-lg font-bold text-gray-900">How scoring works</h3>
-          <button type="button" class="h-8 w-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700" onclick="closeLegendModal()" aria-label="Close score guide">
-            <i class="fas fa-times" aria-hidden="true"></i>
-          </button>
-        </div>
-        <div class="px-5 py-4 text-sm text-gray-700 leading-relaxed">
-          <ul class="space-y-2">
-            <li><span class="font-semibold text-red-600">1</span>: No / Not in place</li>
-            <li><span class="font-semibold text-orange-600">2</span>: Ad-hoc / Rarely</li>
-            <li><span class="font-semibold text-yellow-600">3</span>: In progress / Sometimes</li>
-            <li><span class="font-semibold text-blue-600">4</span>: Consistent / Often</li>
-            <li><span class="font-semibold text-green-600">5</span>: Best-in-class / Always</li>
-          </ul>
-        </div>
-        <div class="px-5 py-4 border-t border-gray-200 flex justify-end">
-          <button type="button" onclick="closeLegendModal()" class="app-primary-button px-4 py-2 text-sm">Got it</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Questions form -->
-    <form method="post"
-          hx-post="{% url 'gtm:assessment_step' session.uuid step %}"
-          hx-target="#main-content"
-          hx-select="#main-content"
-          hx-swap="innerHTML transition:true"
-          hx-push-url="true"
-          hx-indicator=".htmx-indicator"
-          class="space-y-8">
-      {% csrf_token %}
+      <form method="post"
+            hx-post="{% url 'gtm:assessment_step' session.uuid step %}"
+            hx-target="#main-content"
+            hx-select="#main-content"
+            hx-swap="innerHTML transition:true"
+            hx-push-url="true"
+            hx-indicator=".htmx-indicator"
+            id="step-form">
+        {% csrf_token %}
 
       {% if is_ai_step %}
       <!-- Evidence: optional, collapsed unless a prior analysis exists -->
-      <details class="group mb-8 rounded-2xl border border-indigo-100 bg-indigo-50"{% if prefilled_analysis %} open{% endif %}>
-        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-6 py-4 [&::-webkit-details-marker]:hidden">
-          <span>
-            <span class="block font-bold text-gray-900">Score this pillar from your documents</span>
-            <span class="block text-sm text-gray-600 mt-0.5">Optional. Upload evidence and the AI suggests a score for each question. You review every score before it counts.</span>
-          </span>
-          <i class="fas fa-chevron-down text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true"></i>
-        </summary>
+      <section class="mb-10 overflow-hidden rounded-xl border border-indigo-600">
+        <div class="bg-indigo-600 px-6 py-6">
+          <h2 class="font-heading text-2xl font-bold text-white">Score this pillar from your documents</h2>
+          <p class="mt-1 max-w-2xl text-base text-indigo-100 text-pretty">Upload evidence and the AI suggests a score for each question. You review every score before it counts.</p>
+        </div>
 
-        <div id="delivery-panel" class="px-6 pb-6"
+        <div id="delivery-panel" class="bg-white px-6 py-6"
              data-upload-url="{{ ai_upload_url }}"
              data-analyze-url="{{ ai_analyze_url }}"
              data-docs-url="{{ ai_docs_url }}"
              data-delete-tpl="{{ ai_delete_tpl }}">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="app-icon-badge app-icon-badge--solid h-10 w-10 rounded-lg shrink-0">
-              <i class="fas fa-robot text-sm" aria-hidden="true"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-gray-900">AI-Powered {{ ai_category_label }} Analysis</h3>
-              <p class="text-sm text-gray-600">{{ ai_panel_description }}</p>
-            </div>
-          </div>
+          <p class="mb-4 text-base text-gray-700 text-pretty">{{ ai_panel_description }}</p>
 
           <!-- Drop zone -->
           <div id="deliveryDropzone"
@@ -102,7 +71,6 @@
             <input type="file" id="deliveryFileInput" class="sr-only" multiple
                    accept=".csv,.xlsx,.xls,.pdf,.docx,.doc,.txt,.md,.log,.json,.png,.jpg,.jpeg,.webp"
                    onchange="handleDeliveryFileSelect(event)">
-            <i class="fas fa-cloud-upload-alt text-3xl text-indigo-400 mb-3 block" aria-hidden="true"></i>
             <p class="text-sm font-semibold text-gray-700">Drop files here or click to browse</p>
             <p class="text-sm text-gray-600 mt-1">CSV, Excel, PDF, Word, images, TXT, JSON. Up to 10 MB each.</p>
           </div>
@@ -115,7 +83,6 @@
             <button type="button" id="analyzeBtn" onclick="runDeliveryAnalysis()" disabled
                     class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm
                            font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition hover:bg-indigo-700">
-              <i class="fas fa-magic" aria-hidden="true"></i>
               Analyze documents
             </button>
             <span id="analyzeStatus" class="text-sm hidden"></span>
@@ -124,80 +91,41 @@
           <!-- Done badge: shown immediately when prior analysis exists -->
           <div id="analysisDoneBadge" class="{% if not prefilled_analysis %}hidden {% endif %}mt-3 inline-flex items-center gap-2 text-sm font-semibold
                text-green-700 bg-green-50 border border-green-200 px-3 py-1.5 rounded-lg">
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
             AI scores applied. Review each question below and override if needed.
           </div>
         </div>
-      </details>
+      </section>
       {% endif %}
 
-      {% for row in question_rows %}
-        <div class="question-item app-card-soft p-6 transition-colors hover:border-indigo-200">
-          {% with guide=row.guidance field=row.rating_field %}
-          <p class="text-sm font-semibold mb-2 text-indigo-700">
-            Question {{ row.index }} of {{ question_count }}
-          </p>
-          <label class="block text-lg font-semibold text-gray-900 mb-4">
-            <span>{{ field.label }}</span>
-          </label>
+        <ol class="border-y border-gray-200 divide-y divide-gray-200">
+          {% for row in question_rows %}
+          <li class="question-item py-8 grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[2.5rem_minmax(0,1fr)]" data-answered="false">
+            {% with guide=row.guidance field=row.rating_field %}
+            <span class="q-index" aria-hidden="true">{{ row.index }}</span>
+            <div class="min-w-0">
+              <label class="block font-heading text-xl font-bold text-gray-900 leading-snug text-balance">{{ field.label }}</label>
 
-          {% if guide %}
-          <div class="app-muted-note mb-4 p-4">
-            <p class="text-sm font-semibold text-indigo-900">Quick tip: <span class="font-normal text-gray-800">{{ guide.quick_help }}</span></p>
+              {% if guide %}
+              <p class="mt-2 text-sm text-gray-600 text-pretty">{{ guide.quick_help }}</p>
+              {% endif %}
 
-            <details class="mt-3 rounded-lg border border-gray-200 bg-white px-3 py-2">
-              <summary class="cursor-pointer text-sm font-semibold text-gray-700">
-                Need more guidance?
-              </summary>
-              <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-700">
-                <div>
-                  <p class="font-semibold text-gray-800 mb-1">How to answer</p>
-                  <ul class="space-y-1 list-disc pl-4">
-                    <li>{{ guide.how_to_answer }}</li>
-                    <li>If data is missing, use your best estimate and note it.</li>
-                  </ul>
+              {% with ai_prefill=prefilled_analysis|get_item:field.name %}
+              <div class="mt-5">
+                <div class="rating-group{% if ai_prefill %} ai-locked{% endif %}" id="rating-group-{{ field.name }}" role="radiogroup" aria-label="{{ field.label }}">
+              <input class="rating-input sr-only" type="radio" id="{{ field.name }}_1" name="{{ field.name }}" value="1" {% if field.value|stringformat:'s' == "1" %}checked{% endif %} required>
+              <label class="rating-label" for="{{ field.name }}_1"><span class="rating-num">1</span><span class="rating-name">No</span></label>
+              <input class="rating-input sr-only" type="radio" id="{{ field.name }}_2" name="{{ field.name }}" value="2" {% if field.value|stringformat:'s' == "2" %}checked{% endif %} required>
+              <label class="rating-label" for="{{ field.name }}_2"><span class="rating-num">2</span><span class="rating-name">Ad hoc</span></label>
+              <input class="rating-input sr-only" type="radio" id="{{ field.name }}_3" name="{{ field.name }}" value="3" {% if field.value|stringformat:'s' == "3" %}checked{% endif %} required>
+              <label class="rating-label" for="{{ field.name }}_3"><span class="rating-num">3</span><span class="rating-name">In progress</span></label>
+              <input class="rating-input sr-only" type="radio" id="{{ field.name }}_4" name="{{ field.name }}" value="4" {% if field.value|stringformat:'s' == "4" %}checked{% endif %} required>
+              <label class="rating-label" for="{{ field.name }}_4"><span class="rating-num">4</span><span class="rating-name">Consistent</span></label>
+              <input class="rating-input sr-only" type="radio" id="{{ field.name }}_5" name="{{ field.name }}" value="5" {% if field.value|stringformat:'s' == "5" %}checked{% endif %} required>
+              <label class="rating-label" for="{{ field.name }}_5"><span class="rating-num">5</span><span class="rating-name">Best-in-class</span></label>
                 </div>
-                <div>
-                  <p class="font-semibold text-gray-800 mb-1">Who can help</p>
-                  <p>{{ guide.who_to_ask }}</p>
-                  <p class="mt-2 text-sm text-gray-600">Answer now, refine later.</p>
-                </div>
+                <div class="rating-ends" aria-hidden="true"><span>Not in place</span><span>Best-in-class</span></div>
               </div>
-              <div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                <p class="text-sm font-semibold text-amber-800">Why this matters</p>
-                <p class="mt-1 text-sm text-gray-700 leading-relaxed">{{ guide.why_this_matters }}</p>
-              </div>
-            </details>
-          </div>
-          {% endif %}
-
-          {% with ai_prefill=prefilled_analysis|get_item:field.name %}
-          <div class="grid w-full grid-cols-5 gap-2 sm:gap-3 rating-group{% if ai_prefill %} ai-locked{% endif %}" id="rating-group-{{ field.name }}">
-            {% for i in "12345" %}
-              <input
-                class="rating-input sr-only"
-                type="radio"
-                id="{{ field.name }}_{{ i }}"
-                name="{{ field.name }}"
-                value="{{ i }}"
-                {% if field.value|stringformat:'s' == i %}checked{% endif %}
-                required
-              >
-              <label class="rating-label" for="{{ field.name }}_{{ i }}">{{ i }}</label>
-            {% endfor %}
-          </div>
-          {% endwith %}
-
-          <!-- Rating guide -->
-          <div class="mt-3">
-            <div class="grid w-full grid-cols-5 gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 leading-snug">
-              <span class="text-center">Poor</span>
-              <span class="text-center">Fair</span>
-              <span class="text-center">Good</span>
-              <span class="text-center">Very Good</span>
-              <span class="text-center">Excellent</span>
-            </div>
-          </div>
+              {% endwith %}
 
           {% if is_ai_step %}
           {% with ai_prefill=prefilled_analysis|get_item:field.name %}
@@ -223,10 +151,22 @@
           {% endwith %}
           {% endif %}
 
+              <div class="mt-5 flex flex-wrap items-start gap-x-8 gap-y-3">
+              {% if guide %}
+              <details class="group open:w-full">
+                <summary class="row-toggle">How to answer <svg class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary>
+                <div class="mt-3 space-y-3 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700 text-pretty">
+                  <p>{{ guide.how_to_answer }} If data is missing, use your best estimate.</p>
+                  <p><span class="font-semibold text-gray-900">Who can help:</span> {{ guide.who_to_ask }}</p>
+                  <p><span class="font-semibold text-gray-900">Why it matters:</span> {{ guide.why_this_matters }}</p>
+                </div>
+              </details>
+              {% endif %}
+
           <!-- Context note -->
-          <details class="mt-4 rounded-lg border border-gray-200 bg-white" {% for f in form %}{% if f.name == field.name|add:'_context_note' and f.value %}open{% endif %}{% endfor %}>
-            <summary class="cursor-pointer px-3 py-2.5 text-sm font-medium text-gray-700">Add notes or context (optional)</summary>
-            <div class="px-3 pb-3">
+          <details class="group open:w-full" {% for f in form %}{% if f.name == field.name|add:'_context_note' and f.value %}open{% endif %}{% endfor %}>
+            <summary class="row-toggle">Add a note <svg class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary>
+            <div class="mt-3 rounded-lg border border-gray-200 bg-white p-4">
               <p class="text-sm text-gray-600 mb-2">Add anything not covered by the documents you uploaded that could help this assessment.</p>
               {% if guide %}
               <div class="mb-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
@@ -279,70 +219,82 @@
               </div>
             </div>
           </details>
-          {% endwith %}
-        </div>
-      {% endfor %}
+              </div>
 
-      <!-- Action bar: stays in view while answering -->
-      <div class="step-action-bar sticky bottom-0 z-10 -mx-5 sm:-mx-8 md:-mx-10 px-5 sm:px-8 md:px-10 py-4 bg-white border-t border-gray-200">
-        <div class="flex items-center gap-3 sm:gap-4">
-          {% if step > 1 %}
-            <a href="{% url 'gtm:assessment_step' session.uuid step|add:-1 %}"
-               hx-get="{% url 'gtm:assessment_step' session.uuid step|add:-1 %}"
-               hx-target="#main-content"
-               hx-select="#main-content"
-               hx-swap="innerHTML transition:true"
-               hx-push-url="true"
-               class="app-secondary-button px-5 py-3 flex items-center gap-2">
-              <i class="fas fa-arrow-left" aria-hidden="true"></i>
-              Back
-            </a>
-          {% else %}
-            <a href="{% url 'gtm:edit_assessment_intro' session.uuid %}"
-               hx-get="{% url 'gtm:edit_assessment_intro' session.uuid %}"
-               hx-target="#main-content"
-               hx-select="#main-content"
-               hx-swap="innerHTML transition:true"
-               hx-push-url="true"
-               class="app-secondary-button px-5 py-3 flex items-center gap-2">
-              <i class="fas fa-arrow-left" aria-hidden="true"></i>
-              Back
-            </a>
-          {% endif %}
-          <p id="answered-count" class="hidden sm:block text-sm text-gray-600" aria-live="polite"></p>
-          <button type="submit"
-                  id="submitBtn"
-                  class="app-primary-button ml-auto px-8 py-3 text-base">
-            {% if step == total_steps %}
-              <i class="fas fa-check-circle" id="submitIcon" aria-hidden="true"></i>
-              <span id="submitText">Finish assessment</span>
+            </div>
+            {% endwith %}
+          </li>
+          {% endfor %}
+        </ol>
+
+        <!-- Action bar: stays in view while answering -->
+        <div class="step-action-bar sticky bottom-0 z-10 -mx-4 px-4 py-4 bg-white border-t border-gray-200 sm:mx-0 sm:px-0">
+          <div class="flex items-center gap-4">
+            {% if step > 1 %}
+              <a href="{% url 'gtm:assessment_step' session.uuid step|add:-1 %}"
+                 hx-get="{% url 'gtm:assessment_step' session.uuid step|add:-1 %}"
+                 hx-target="#main-content" hx-select="#main-content" hx-swap="innerHTML transition:true" hx-push-url="true"
+                 class="app-secondary-button whitespace-nowrap px-5 py-3">Back</a>
             {% else %}
-              <span>Continue</span>
-              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              <a href="{% url 'gtm:edit_assessment_intro' session.uuid %}"
+                 hx-get="{% url 'gtm:edit_assessment_intro' session.uuid %}"
+                 hx-target="#main-content" hx-select="#main-content" hx-swap="innerHTML transition:true" hx-push-url="true"
+                 class="app-secondary-button whitespace-nowrap px-5 py-3">Back</a>
             {% endif %}
-          </button>
+            <p id="answered-count" class="hidden sm:block whitespace-nowrap text-sm text-gray-600" aria-live="polite"></p>
+            <button type="submit" id="submitBtn" class="app-primary-button ml-auto whitespace-nowrap px-8 py-3 text-base">
+              {% if step == total_steps %}<span id="submitText">Finish assessment</span>{% else %}<span>Continue</span>{% endif %}
+            </button>
+          </div>
         </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- Help card -->
-  <div class="mt-6 app-accent-panel p-6">
-    <h3 class="font-bold text-gray-900 mb-1">Need help?</h3>
-    <p class="text-sm text-gray-700">Be honest in your ratings. Lower scores help us identify improvement opportunities and build a more personalized playbook for your GTM strategy.</p>
+      </form>
+    </div>
   </div>
 </div>
 
 <script>
   (function () {
-    var groups = document.querySelectorAll('.rating-group');
-    var out = document.getElementById('answered-count');
+    var form = document.getElementById('step-form');
+    if (!form) return;
+    var rows = form.querySelectorAll('.question-item');
+    var count = document.getElementById('answered-count');
+    var pillar = document.getElementById('pillar-count');
+
     function update() {
       var n = 0;
-      groups.forEach(function (g) { if (g.querySelector('input:checked')) n++; });
-      if (out) out.textContent = n + ' of ' + groups.length + ' answered';
+      rows.forEach(function (row) {
+        var done = !!row.querySelector('.rating-group input:checked');
+        row.dataset.answered = done ? 'true' : 'false';
+        if (done) { n++; delete row.dataset.missing; }
+      });
+      if (count) count.textContent = n + ' of ' + rows.length + ' answered';
+      if (pillar) pillar.textContent = n + ' of ' + rows.length;
     }
-    groups.forEach(function (g) { g.addEventListener('change', update); });
+
+    // After a pick, bring the next unanswered question into view.
+    form.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('rating-input')) return;
+      update();
+      var row = e.target.closest('.question-item');
+      var next = row && Array.prototype.find.call(rows, function (r, i) {
+        return i > Array.prototype.indexOf.call(rows, row) && r.dataset.answered === 'false';
+      });
+      if (next) next.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+
+    // Continue with a question skipped: say which one instead of a hidden browser tooltip.
+    form.addEventListener('invalid', function (e) {
+      var row = e.target.closest('.question-item');
+      if (!row) return;
+      row.dataset.missing = 'true';
+      e.preventDefault();
+      if (!form.querySelector('[data-scrolled-missing]')) {
+        row.setAttribute('data-scrolled-missing', '');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { row.removeAttribute('data-scrolled-missing'); }, 400);
+      }
+    }, true);
+
     update();
   })();
 </script>
@@ -443,28 +395,6 @@
     }
   }
 
-  function openLegendModal() {
-    const modal = document.getElementById('legend-modal');
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLegendModal() {
-    const modal = document.getElementById('legend-modal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-      closeLegendModal();
-    }
-  });
-
   // Use HTMX beforeRequest event to show loading state without blocking submission
   document.body.addEventListener('htmx:beforeRequest', function(event) {
     // Check if this is the assessment form being submitted
@@ -484,5 +414,6 @@
     }
   });
 </script>
+
 
 {% endblock %}

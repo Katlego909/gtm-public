@@ -46,12 +46,12 @@ def assessment_step(request, session_id, step: int):
 Because AI generation (Playbooks, Diagnostics) is non-blocking, the frontend uses a polling pattern to update the UI once the background thread finishes.
 
 ### The "Polling Partial" Pattern
--   **`playbook_status`**: A view that checks the `ai_playbook_status` field.
--   **States:**
-    -   `pending`: Triggers `_kickoff_playbook_generation`.
-    -   `generating`: Returns an HTMX loading indicator with `hx-trigger="every 2s"`.
-    -   `done`: Returns the "Read the 30-day playbook" button, which anchors to the Recommended Next Moves section of the assessment report.
-    -   `failed`: Returns a failure notice.
+-   **`next_moves_content`**: renders the report's "Recommended Next Moves" card and re-polls itself every 3s while the playbook is still being written.
+-   **States** (from the snapshot's `ai_playbook_status`):
+    -   `pending`: the report view triggers `_kickoff_playbook_generation`.
+    -   `generating`: the card shows a progress note and `hx-trigger="every 3s"`.
+    -   `done`: the card shows the playbook and loads the financial and competitive sections.
+    -   `failed` / `no_credits`: the card shows the static recommendations for the score band.
 
 The playbook no longer has its own page, and the report lives in the dashboard shell at `/dashboard/assessment/<uuid>/` (`assessment_report`, built by `gtm.report.build_report_context`). `/results/<uuid>/` and `/playbook/<uuid>/` permanently redirect there (the latter to `#next-moves`). The report renders the playbook plus the financial and competitive sections (`enrichment_status`).
 

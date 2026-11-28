@@ -65,12 +65,7 @@
          <a href="/dashboard/" 
            class="text-gray-700 hover:text-indigo-600 transition font-medium">Dashboard</a>
 
-         <a href="{% url 'gtm:history' %}" 
-           hx-get="{% url 'gtm:history' %}" 
-           hx-target="#main-content" 
-           hx-select="#main-content"
-           hx-swap="innerHTML" 
-           hx-push-url="true"
+         <a href="{% url 'assessment_list' %}"
            class="text-gray-700 hover:text-indigo-600 transition font-medium">My Assessments</a>
 
           <a href="{% url 'workspace_hub' %}"
@@ -93,12 +88,7 @@
             </button>
             <!-- Dropdown Menu -->
             <div id="user-menu-panel" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg border border-gray-200 z-50">
-              <a href="{% url 'gtm:profile' %}" 
-                 hx-get="{% url 'gtm:profile' %}" 
-                 hx-target="#main-content" 
-                 hx-select="#main-content"
-                 hx-swap="innerHTML" 
-                 hx-push-url="true"
+              <a href="{% url 'profile' %}"
                  class="block px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition rounded-t-lg">
                 <i class="fas fa-user mr-2"></i>Profile
               </a>
@@ -166,22 +156,12 @@
             <i class="fas fa-chart-line mr-3"></i>Dashboard
           </a>
 
-          <a href="{% url 'gtm:history' %}" 
-             hx-get="{% url 'gtm:history' %}" 
-             hx-target="#main-content" 
-             hx-select="#main-content"
-             hx-swap="innerHTML" 
-             hx-push-url="true"
+          <a href="{% url 'assessment_list' %}"
              class="block px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition font-medium">
             <i class="fas fa-history mr-3"></i>My Assessments
           </a>
 
-          <a href="{% url 'gtm:profile' %}" 
-             hx-get="{% url 'gtm:profile' %}" 
-             hx-target="#main-content" 
-             hx-select="#main-content"
-             hx-swap="innerHTML" 
-             hx-push-url="true"
+          <a href="{% url 'profile' %}"
              class="block px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition font-medium">
             <i class="fas fa-user mr-3"></i>Profile
           </a>

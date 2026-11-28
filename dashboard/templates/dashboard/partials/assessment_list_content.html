@@ -1,0 +1,87 @@
+<header class="hidden md:flex h-16 bg-white border-b border-gray-200 justify-between items-center px-8 flex-shrink-0">
+    <h1 class="text-xl font-bold text-gray-800">Assessments</h1>
+    <a href="{% url 'gtm:start' %}"
+       class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">New assessment</a>
+</header>
+
+<div class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50">
+    <div class="max-w-5xl mx-auto">
+        <p class="text-gray-600 mb-6">Every assessment you have run. Open one for its full report, or start a new one to see how your scores move.</p>
+
+        {% for message in messages %}
+            <div class="mb-4 px-4 py-3 rounded-lg border text-sm
+                        {% if message.level_tag == 'error' %}bg-red-50 border-red-200 text-red-800
+                        {% elif message.level_tag == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+                        {% else %}bg-green-50 border-green-200 text-green-800{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% if rows %}
+        <ul class="space-y-4">
+            {% for r in rows %}
+            <li class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 hover:border-indigo-200 transition-colors">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-gray-900 break-words">{{ r.session.company_name|default:"Untitled assessment" }}</h2>
+                        <p class="text-sm text-gray-600 mt-1">
+                            {{ r.session.created_at|date:"M d, Y" }}{% if r.session.industry %} &middot; {{ r.session.industry }}{% endif %}
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 mt-3">
+                            {% if r.session.is_completed %}
+                                <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">Completed</span>
+                                {% if r.overall %}
+                                    <span class="text-sm text-gray-600">Score
+                                        <span class="text-2xl font-bold text-indigo-600 ml-1">{{ r.overall }}</span>
+                                        <span class="text-gray-400">/100</span>
+                                    </span>
+                                    {% if r.band %}
+                                        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">{{ r.band.stage }}</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold">In progress</span>
+                                {% if r.session.current_step %}
+                                    <span class="text-sm text-gray-600">Step {{ r.session.current_step }}</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 flex-shrink-0">
+                        {% if r.session.is_completed %}
+                            <a href="{% url 'assessment_report' r.session.uuid %}"
+                               hx-get="{% url 'assessment_report' r.session.uuid %}"
+                               hx-target="#main-content"
+                               hx-push-url="true"
+                               class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">View report</a>
+                            <a href="{% url 'gtm:download' r.session.uuid %}"
+                               class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold hover:bg-gray-50 transition">PDF</a>
+                            <form method="post" action="{% url 'gtm:delete_assessment' r.session.uuid %}"
+                                  onsubmit="return confirm('Permanently delete this assessment? This removes its results, playbook, and any linked action items. This cannot be undone.');">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 transition">Delete</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'gtm:resume' r.session.uuid %}"
+                               class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Continue</a>
+                            <form method="post" action="{% url 'gtm:cancel_assessment' r.session.uuid %}"
+                                  onsubmit="return confirm('Cancel this assessment? This will remove all in-progress answers for this run.');">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 text-sm font-semibold hover:bg-red-50 transition">Cancel</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="bg-white rounded-xl border border-gray-200 p-12 text-center">
+            <h2 class="text-2xl font-bold text-gray-900 mb-3">No assessments yet</h2>
+            <p class="text-gray-600 mb-8 max-w-md mx-auto">Start your first assessment to get your score, the patterns behind it, and a plan for what to fix first.</p>
+            <a href="{% url 'gtm:start' %}" class="px-8 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">Start your first assessment</a>
+        </div>
+        {% endif %}
+    </div>
+</div>

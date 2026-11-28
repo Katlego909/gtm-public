@@ -14,7 +14,6 @@ urlpatterns = [
     path("results/<uuid:session_id>/", views.results, name="results"),
     path("results/<uuid:session_id>/insight/<int:response_id>/", views.insight_status, name="insight_status"),
     path("playbook/<uuid:session_id>/", views.playbook, name="playbook"),
-    path("playbook-status/<uuid:session_id>/", views.playbook_status, name="playbook_status"),
     path("next-moves-content/<uuid:session_id>/", views.next_moves_content, name="next_moves_content"),
     path("enrichment-status/<uuid:session_id>/", views.enrichment_status, name="enrichment_status"),
     path("download/<uuid:session_id>/", views.download_report_pdf, name="download"),

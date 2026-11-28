@@ -76,7 +76,7 @@ def require_session_ownership(view_func):
         session, is_authorized = safe_get_session_or_403(request, session_id)
         if not is_authorized:
             messages.error(request, "Access denied.")
-            return redirect("gtm:history")
+            return redirect("assessment_list")
         
         # Pass both session object and session_id to preserve wrapped view signatures.
         return view_func(request, session, session_id, *args, **kwargs)

@@ -59,6 +59,13 @@ class AssessmentReportViewTests(TestCase):
         self.assertContains(response, 'id="next-moves"')
         self.assertContains(response, "Report Co")
 
+    def test_report_actions_sit_at_the_top_not_the_bottom(self):
+        self.client.force_login(self.user)
+        html = self.client.get(self.url).content.decode()
+        for label in ("Download PDF", "View tasks", "Review answers"):
+            self.assertEqual(html.count(label), 1, label)
+            self.assertLess(html.index(label), html.index("Overall GTM Score"), label)
+
     def test_htmx_request_gets_only_the_content_partial(self):
         self.client.force_login(self.user)
         response = self.client.get(self.url, HTTP_HX_REQUEST="true")
@@ -75,3 +82,53 @@ class AssessmentReportViewTests(TestCase):
     def test_anonymous_users_are_sent_to_login(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class AssessmentListViewTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(username="lister", email="l@example.com", password="pass1234")
+        self.other = user_model.objects.create_user(username="someone", email="s@example.com", password="pass1234")
+        self.done = AssessmentSession.objects.create(
+            owner_client_id="c1", user=self.user, company_name="Finished Co", is_completed=True,
+        )
+        self.open = AssessmentSession.objects.create(
+            owner_client_id="c2", user=self.user, company_name="Unfinished Co", is_completed=False, current_step=2,
+        )
+        AssessmentSession.objects.create(owner_client_id="c3", user=self.other, company_name="Someone Else Ltd", is_completed=True)
+        self.url = reverse("assessment_list")
+
+    def test_lists_only_my_assessments_with_the_right_actions(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/assessment_list.html")
+        self.assertContains(response, "Finished Co")
+        self.assertContains(response, "Unfinished Co")
+        self.assertNotContains(response, "Someone Else Ltd")
+        self.assertContains(response, reverse("assessment_report", args=[self.done.uuid]))
+        self.assertContains(response, reverse("gtm:resume", args=[self.open.uuid]))
+
+    def test_htmx_request_gets_only_the_content_partial(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url, HTTP_HX_REQUEST="true")
+        self.assertTemplateUsed(response, "dashboard/partials/assessment_list_content.html")
+        self.assertTemplateNotUsed(response, "dashboard/assessment_list.html")
+
+    def test_sidebar_links_to_assessments_on_dashboard_pages(self):
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("dashboard")), f'href="{self.url}"')
+
+    def test_anonymous_users_are_sent_to_login(self):
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_old_history_and_profile_urls_redirect_into_the_dashboard(self):
+        self.client.force_login(self.user)
+        self.assertRedirects(self.client.get(reverse("gtm:history")), self.url, fetch_redirect_response=False, status_code=301)
+        self.assertRedirects(self.client.get(reverse("gtm:profile")), reverse("profile"), fetch_redirect_response=False, status_code=301)
+
+    def test_deleting_returns_to_the_dashboard_list(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("gtm:delete_assessment", args=[self.done.uuid]))
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)

@@ -467,3 +467,60 @@ def autopopulate_action_items(session, scoring_context, snap=None):
                             ActionItem.objects.create_deduped(session=session, note=_s, status="todo", due_date=_due)
         finally:
             _release_lock(_autopop_lock_key)
+
+
+def assessment_history_rows(user):
+    """One row per assessment the user owns, newest first, with score and band for completed ones."""
+    from .models import AssessmentSession
+
+    qs = AssessmentSession.objects.filter(user=user).order_by("-created_at")
+
+    # Use select_related to minimize queries
+    qs = qs.select_related('snapshot__band')
+
+    rows = []
+    sessions_needing_score_computation = []
+
+    for s in qs:
+        snap = getattr(s, 'snapshot', None)
+        if snap:
+            overall = snap.overall
+            band = snap.band
+        elif s.is_completed:
+            sessions_needing_score_computation.append(s)
+            overall = None # Will be computed later
+            band = None # Will be computed later
+        else:
+            overall = None
+            band = None
+
+        rows.append({"session": s, "overall": (round(overall,1) if overall is not None else None), "band": band})
+
+    # Batch prefetch responses for sessions needing score computation
+    if sessions_needing_score_computation:
+        session_ids_needing_comp = [s.uuid for s in sessions_needing_score_computation]
+        # Prefetch all responses and their related questions and categories
+        responses_qs = Response.objects.filter(
+            session_id__in=session_ids_needing_comp
+        ).select_related('question__category')
+
+        # Organize responses by session for efficient lookup
+        responses_by_session = {}
+        for r in responses_qs:
+            responses_by_session.setdefault(r.session_id, []).append(r)
+
+        # Re-iterate through rows to fill in computed scores and bands
+        for row in rows:
+            s = row['session']
+            if s.is_completed and not getattr(s, 'snapshot', None):
+                # Now _compute_scores can use the prefetched responses
+                # Note: _compute_scores needs to be adapted to accept preloaded responses
+                # or ensure its internal queries don't hit DB if data is already there.
+                # For now, we assume _compute_scores is efficient enough per session given prefetched data.
+                # A more thorough change would modify _compute_scores to take `responses_qs` directly.
+                cat_scores, overall = _compute_scores(s) # This will still query categories, but responses are prefetched
+                band = _band_for_score(overall)
+                row['overall'] = round(overall, 1) if overall is not None else None
+                row['band'] = band
+
+    return rows

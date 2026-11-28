@@ -184,13 +184,6 @@ class SessionAccessControlTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
-    def test_playbook_status_endpoint_access_control(self):
-        """Playbook status endpoint enforces access control."""
-        self.client.login(username='user2', password='pass2')
-        
-        response = self.client.get(reverse('gtm:playbook_status', args=[self.session1.uuid]))
-        self.assertEqual(response.status_code, 403)
-
     def test_invalid_session_uuid(self):
         """Invalid session UUID returns 403."""
         self.client.login(username='user1', password='pass1')
