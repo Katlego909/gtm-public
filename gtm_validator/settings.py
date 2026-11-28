@@ -217,11 +217,18 @@ if DEBUG or os.getenv("EMAIL_CONSOLE", "").lower() == "true":
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 else:
     EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
-    EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
-    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
+    # The funti3r.xyz mailbox host. Port 465 is implicit TLS (EMAIL_USE_SSL);
+    # 587 would be STARTTLS (EMAIL_USE_TLS). Django refuses both being on.
+    # Not forge.funti3r.xyz: that name is a CNAME to Cloud Run, not a mail server.
+    EMAIL_HOST = os.getenv("EMAIL_HOST", "mail.funti3r.xyz")
+    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "465"))
+    EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "True") == "True"
+    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "False") == "True"
     EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
     EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+    # Seconds. Without it a stalled mail server holds the request open until
+    # Cloud Run's own timeout.
+    EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "15"))
 
 # Brand shown in emails (subjects, headers, footers). Central so a rename is
 # one edit rather than scattered string literals across templates/helpers.

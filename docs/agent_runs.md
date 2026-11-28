@@ -78,7 +78,7 @@ gcloud run jobs create gtm-automations \
   --service-account=forge-177@forge-497716.iam.gserviceaccount.com \
   --set-cloudsql-instances=forge-497716:us-west1:gtm-db-v2 \
   --set-env-vars=GCP_PROJECT_ID=forge-497716,ENVIRONMENT=production,DEBUG=False,GCS_BUCKET_NAME=forge-497716-gtm-media,SITE_BASE_URL=https://forge.funti3r.xyz \
-  --set-secrets=DB_PASSWORD=DB_PASSWORD:latest,DJANGO_SECRET_KEY=DJANGO_SECRET_KEY:latest,EMAIL_HOST_USER=EMAIL_HOST_USER:latest,EMAIL_HOST_PASSWORD=EMAIL_HOST_PASSWORD:latest \
+  --set-secrets=DB_PASSWORD=DB_PASSWORD:latest,DJANGO_SECRET_KEY=DJANGO_SECRET_KEY:latest,EMAIL_HOST_USER=SMTP_USER:latest,EMAIL_HOST_PASSWORD=SMTP_PASSWORD:latest \
   --memory=4Gi --cpu=2 --task-timeout=900 --max-retries=0 \
   --command=python --args=manage.py,run_automations
 

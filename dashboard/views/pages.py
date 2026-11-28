@@ -145,7 +145,7 @@ def create_workspace_dashboard(request):
         if name and Workspace.user_at_creation_cap(request.user):
             template = 'dashboard/partials/onboarding_overlay.html' if is_onboarding else 'dashboard/partials/workspace_create_modal.html'
             return render(request, template, {
-                'error': "You've reached the workspace limit for the beta. Contact us at hello@funti3r.xyz if you need another.",
+                'error': "You've reached the workspace limit for the beta. Contact us at info@funti3r.xyz if you need another.",
             })
 
         if name:

@@ -9,6 +9,6 @@ Your invite code: {{ invite_code }}
 
 Create your account: {{ signup_url }}
 
-Questions or feedback any time -- just reply to this email or reach us at hello@funti3r.xyz.
+Questions or feedback any time -- just reply to this email or reach us at info@funti3r.xyz.
 
 © 2026 ForgeGTM. All rights reserved.

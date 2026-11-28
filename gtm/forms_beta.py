@@ -37,15 +37,15 @@ class BetaInviteSignupForm(forms.Form):
         except BetaInviteCode.DoesNotExist:
             raise forms.ValidationError(
                 "This beta is invite-only and that code wasn't recognized. "
-                "Double-check the code from your invite, or contact us at hello@funti3r.xyz."
+                "Double-check the code from your invite, or contact us at info@funti3r.xyz."
             )
         if invite.is_used:
             raise forms.ValidationError(
-                "That invite code has already been used. Contact us at hello@funti3r.xyz if you need a new one."
+                "That invite code has already been used. Contact us at info@funti3r.xyz if you need a new one."
             )
         if invite.is_expired:
             raise forms.ValidationError(
-                "That invite code has expired. Contact us at hello@funti3r.xyz for a new one."
+                "That invite code has expired. Contact us at info@funti3r.xyz for a new one."
             )
         self._invite = invite
         return raw

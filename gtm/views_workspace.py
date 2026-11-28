@@ -33,7 +33,7 @@ def workspace_create(request):
                 messages.error(
                     request,
                     "You've reached the workspace limit for the beta. "
-                    "Contact us at hello@funti3r.xyz if you need another."
+                    "Contact us at info@funti3r.xyz if you need another."
                 )
                 return render(request, 'gtm/workspace/create.html')
             workspace = Workspace.create_for_user(name=name, user=request.user)
