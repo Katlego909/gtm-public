@@ -424,24 +424,30 @@ def render_gtm_report_pdf_response(*, session, cat_scores, overall, band):
 
     # --- New page: AI-Generated GTM Playbook
     content.append(PageBreak())
-    content.append(Paragraph("AI-Generated GTM Playbook & 30-Day Action Plan", styles["H1"]))
-    content.append(Spacer(1, 0.2 * cm))
-    
-    ai_md = ""
+
     snap = getattr(session, "snapshot", None)
-    if snap and getattr(snap, "ai_playbook", ""):
-        ai_md = snap.ai_playbook
-    elif band and band.actions_markdown:
-        # Fallback to band actions if AI text not present
-        ai_md = band.actions_markdown
+    ai_text = (getattr(snap, "ai_playbook", "") or "").strip() if snap else ""
+    # Gemini's stored failure message is not a playbook
+    has_ai_playbook = bool(ai_text) and not ai_text.startswith("No AI-generated playbook available yet.")
+
+    ai_md = ""
+    if has_ai_playbook:
+        ai_md = ai_text
+        content.append(Paragraph("AI-Generated GTM Playbook & 30-Day Action Plan", styles["H1"]))
+        intro = "This customized playbook provides week-by-week guidance to improve your GTM execution:"
+    else:
+        # Say so plainly instead of presenting the stock actions as the AI's work.
+        ai_md = band.actions_markdown if band and band.actions_markdown else ""
+        content.append(Paragraph("Recommended Actions for Your Score", styles["H1"]))
+        intro = ("The AI playbook was not available when this report was created, so these are the standard "
+                 "actions for your score band. Download the report again once the playbook is ready for a "
+                 "version written for your company.")
+    content.append(Spacer(1, 0.2 * cm))
 
     # Normalize BEFORE converting to flowables
     if ai_md.strip():
         ai_md = _normalize_ai_markdown(ai_md)
-        content.append(Paragraph(
-            "This customized playbook provides week-by-week guidance to improve your GTM execution:",
-            styles["Body"]
-        ))
+        content.append(Paragraph(intro, styles["Body"]))
         content.append(Spacer(1, 0.3 * cm))
         content.extend(_md_to_flowables(ai_md, styles, doc.width))
         content.append(Spacer(1, 0.5 * cm))
@@ -500,113 +506,116 @@ def render_gtm_report_pdf_response(*, session, cat_scores, overall, band):
         ))
         content.append(Spacer(1, 0.5 * cm))
 
-    # --- 30-Day Implementation Framework
-    content.append(Paragraph("30-Day Implementation Framework", styles["H2"]))
-    content.append(Paragraph(
-        "Use this structured roadmap to implement improvements systematically and track your progress:",
-        styles["Body"]
-    ))
-    content.append(Spacer(1, 0.3 * cm))
+    # --- 30-Day Implementation Framework (needs the AI playbook's priorities; the stock
+    # actions have none, and a table with only the fixed Week 4 row is misleading)
+    priorities = _parse_playbook_priorities(ai_md) if has_ai_playbook else []
+    if priorities:
+        content.append(Paragraph("30-Day Implementation Framework", styles["H2"]))
+        content.append(Paragraph(
+            "Use this structured roadmap to implement improvements systematically and track your progress:",
+            styles["Body"]
+        ))
+        content.append(Spacer(1, 0.3 * cm))
 
-    def P(txt): return Paragraph(strip_tags(txt), styles["Body"])
-    def PBold(txt): return Paragraph(f"<b>{strip_tags(txt)}</b>", styles["Body"])
+        def P(txt): return Paragraph(strip_tags(txt), styles["Body"])
+        def PBold(txt): return Paragraph(f"<b>{strip_tags(txt)}</b>", styles["Body"])
 
-    _week_hex = [ACCENT, "#7C3AED", "#059669"]
+        _week_hex = [ACCENT, "#7C3AED", "#059669"]
 
-    priorities = _parse_playbook_priorities(ai_md)
 
-    table_data = [
-        [Paragraph("<b>Week</b>", styles["Body"]),
-         Paragraph("<b>Focus Area</b>", styles["Body"]),
-         Paragraph("<b>Key Objectives</b>", styles["Body"]),
-         Paragraph("<b>Success Metrics</b>", styles["Body"])],
-    ]
+        table_data = [
+            [Paragraph("<b>Week</b>", styles["Body"]),
+             Paragraph("<b>Focus Area</b>", styles["Body"]),
+             Paragraph("<b>Key Objectives</b>", styles["Body"]),
+             Paragraph("<b>Success Metrics</b>", styles["Body"])],
+        ]
 
-    def PBr(raw): return Paragraph(raw, styles["Body"])
+        def PBr(raw): return Paragraph(raw, styles["Body"])
 
-    for i, pri in enumerate(priorities):
-        obj_lines = "<br/>".join(f"• {b}" for b in pri["bullets"]) if pri["bullets"] else f"• Complete {_clean_md(pri['title'])} actions"
-        cat_clean = _clean_md(pri["category"])
-        title_clean = _clean_md(pri["title"])
-        metric_lines = (
-            f"&#10003; {title_clean} actions completed<br/>&#10003; {cat_clean} score improving"
-            if cat_clean else f"&#10003; {title_clean} actions completed"
+        for i, pri in enumerate(priorities):
+            obj_lines = "<br/>".join(f"• {b}" for b in pri["bullets"]) if pri["bullets"] else f"• Complete {_clean_md(pri['title'])} actions"
+            cat_clean = _clean_md(pri["category"])
+            title_clean = _clean_md(pri["title"])
+            metric_lines = (
+                f"&#10003; {title_clean} actions completed<br/>&#10003; {cat_clean} score improving"
+                if cat_clean else f"&#10003; {title_clean} actions completed"
+            )
+            table_data.append([
+                PBold(f"Week {i + 1}"),
+                Paragraph(f'<font color="{_week_hex[i]}"><b>{_clean_md(pri["title"])}</b></font>', styles["Body"]),
+                PBr(obj_lines),
+                PBr(metric_lines),
+            ])
+
+        # Week 4: Measure & Refine — mention the specific weak categories
+        _weak_cats = [r["category"].name for r in cat_scores if r["avg"] < 3.0][:2]
+        _weak_str = " &amp; ".join(_clean_md(c) for c in _weak_cats)
+        _measure_focus = (
+            f"• Track improvements in {_weak_str}<br/>• Review all metrics and conversion rates<br/>• Plan next 30-day improvement cycle"
+            if _weak_cats
+            else "• Review all metrics and conversion rates<br/>• Identify and fix bottlenecks<br/>• Plan next 30-day improvement cycle"
         )
         table_data.append([
-            PBold(f"Week {i + 1}"),
-            Paragraph(f'<font color="{_week_hex[i]}"><b>{_clean_md(pri["title"])}</b></font>', styles["Body"]),
-            PBr(obj_lines),
-            PBr(metric_lines),
+            PBold("Week 4"),
+            Paragraph('<font color="#DC2626"><b>Measure &amp; Refine</b></font>', styles["Body"]),
+            PBr(_measure_focus),
+            PBr("&#10003; Full metrics dashboard<br/>&#10003; Conversion improved 10%+<br/>&#10003; Next cycle planned"),
         ])
 
-    # Week 4: Measure & Refine — mention the specific weak categories
-    _weak_cats = [r["category"].name for r in cat_scores if r["avg"] < 3.0][:2]
-    _weak_str = " &amp; ".join(_clean_md(c) for c in _weak_cats)
-    _measure_focus = (
-        f"• Track improvements in {_weak_str}<br/>• Review all metrics and conversion rates<br/>• Plan next 30-day improvement cycle"
-        if _weak_cats
-        else "• Review all metrics and conversion rates<br/>• Identify and fix bottlenecks<br/>• Plan next 30-day improvement cycle"
-    )
-    table_data.append([
-        PBold("Week 4"),
-        Paragraph('<font color="#DC2626"><b>Measure &amp; Refine</b></font>', styles["Body"]),
-        PBr(_measure_focus),
-        PBr("&#10003; Full metrics dashboard<br/>&#10003; Conversion improved 10%+<br/>&#10003; Next cycle planned"),
-    ])
+        # Alternating row backgrounds (dynamic row count)
+        _row_bg_cycle = [colors.HexColor(ACCENT_LIGHT), colors.white, colors.HexColor("#F5F3FF"), colors.white]
+        _row_bg_cmds = [
+            ("BACKGROUND", (0, r), (-1, r), _row_bg_cycle[(r - 1) % len(_row_bg_cycle)])
+            for r in range(1, len(table_data))
+        ]
 
-    # Alternating row backgrounds (dynamic row count)
-    _row_bg_cycle = [colors.HexColor(ACCENT_LIGHT), colors.white, colors.HexColor("#F5F3FF"), colors.white]
-    _row_bg_cmds = [
-        ("BACKGROUND", (0, r), (-1, r), _row_bg_cycle[(r - 1) % len(_row_bg_cycle)])
-        for r in range(1, len(table_data))
-    ]
+        # Proportional widths based on available frame width
+        avail = doc.width
+        col_widths = [0.12 * avail, 0.24 * avail, 0.42 * avail, 0.22 * avail]
 
-    # Proportional widths based on available frame width
-    avail = doc.width
-    col_widths = [0.12 * avail, 0.24 * avail, 0.42 * avail, 0.22 * avail]
-
-    table = Table(
-        table_data,
-        colWidths=col_widths,
-        repeatRows=1,
-        splitByRow=1,
-        hAlign="LEFT",
-    )
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(ACCENT)),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 11),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
-        ("TOPPADDING", (0, 0), (-1, 0), 10),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 10),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#1F2937")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("ALIGN", (0, 1), (0, -1), "CENTER"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 1), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 1), (-1, -1), 12),
-        ("GRID", (0, 0), (-1, -1), 0.75, colors.HexColor("#CBD5E1")),
-        ("LINEBELOW", (0, 0), (-1, 0), 1.5, colors.HexColor(ACCENT_DARK)),
-        ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#94A3B8")),
-        *_row_bg_cmds,
-    ]))
-    content.append(table)
-    content.append(Spacer(1, 0.6 * cm))
+        table = Table(
+            table_data,
+            colWidths=col_widths,
+            repeatRows=1,
+            splitByRow=1,
+            hAlign="LEFT",
+        )
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(ACCENT)),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 11),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+            ("TOPPADDING", (0, 0), (-1, 0), 10),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 10),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#1F2937")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (0, 1), (0, -1), "CENTER"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 1), (-1, -1), 10),
+            ("BOTTOMPADDING", (0, 1), (-1, -1), 12),
+            ("GRID", (0, 0), (-1, -1), 0.75, colors.HexColor("#CBD5E1")),
+            ("LINEBELOW", (0, 0), (-1, 0), 1.5, colors.HexColor(ACCENT_DARK)),
+            ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#94A3B8")),
+            *_row_bg_cmds,
+        ]))
+        content.append(table)
+        content.append(Spacer(1, 0.6 * cm))
     
-    content.append(Paragraph(
-        "<b>Implementation Tip:</b> Focus on completing one week fully before moving to the next. "
-        "Small, consistent improvements compound into significant growth over time.",
-        styles["Quote"]
-    ))
-    content.append(Spacer(1, 0.4 * cm))
-    content.append(Paragraph(
-        "<b>Tracking Advice:</b> Review progress weekly and adjust tactics based on what's working. "
-        "Document wins and lessons learned to build institutional knowledge.",
-        styles["Quote"]
-    ))
+        content.append(Paragraph(
+            "<b>Implementation Tip:</b> Focus on completing one week fully before moving to the next. "
+            "Small, consistent improvements compound into significant growth over time.",
+            styles["Quote"]
+        ))
+        content.append(Spacer(1, 0.4 * cm))
+        content.append(Paragraph(
+            "<b>Tracking Advice:</b> Review progress weekly and adjust tactics based on what's working. "
+            "Document wins and lessons learned to build institutional knowledge.",
+            styles["Quote"]
+        ))
+
 
     # Build with header/footer
     doc.build(content, onFirstPage=_header_footer, onLaterPages=_header_footer)

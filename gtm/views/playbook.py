@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from ..models import Response, ResultSnapshot
 from django.utils.safestring import mark_safe
@@ -177,6 +178,14 @@ def download_report_pdf(request, session_id):
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden("Access denied to this session.")
     
+    # Do not hand out a PDF while the AI playbook is still being written: it would
+    # contain only the generic actions for the score band.
+    snap = getattr(session, "snapshot", None) or ResultSnapshot.objects.filter(session=session).first()
+    playbook_text = (snap.ai_playbook or "").strip() if snap else ""
+    if snap and not playbook_text and snap.ai_playbook_status in ("pending", "generating"):
+        messages.info(request, "Your playbook is still being written. Download the PDF again in a minute and it will include it.")
+        return redirect("assessment_report", session_id=session.uuid)
+
     cat_scores, overall = _compute_scores(session)
     band = _band_for_score(overall)
     return render_gtm_report_pdf_response(session=session, cat_scores=cat_scores, overall=overall, band=band)

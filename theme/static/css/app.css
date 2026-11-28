@@ -371,6 +371,12 @@ h1, h2, h3, h4, h5, h6 {
 /* ── Assessment step ─────────────────────────────────────
    Colors are the --accent ramp. Flat: borders, no shadows. */
 
+/* Pillar tone: one pastel from the landing palette per pillar, plus a deep ink for numbers */
+[data-tone="blush"]  { --tone: #F9D6C2; --tone-soft: #FCEBE0; --tone-line: #EDB596; --tone-ink: #9A4A1C; }
+[data-tone="sage"]   { --tone: #CDE7D2; --tone-soft: #E6F3E9; --tone-line: #A9D2B1; --tone-ink: #2F6B3F; }
+[data-tone="lilac"]  { --tone: #DCD6F5; --tone-soft: #EDEAFA; --tone-line: #BDB3EA; --tone-ink: #4B3FA6; }
+.tone-panel { background-color: var(--tone); }
+
 /* Pillar rail */
 .pillar-link {
   display: block;
@@ -383,8 +389,8 @@ a.pillar-link:hover { background: #f3f4f6; }
 .pillar-name { display: block; white-space: nowrap; font-size: 0.9375rem; font-weight: 600; color: #111827; }
 .pillar-meta { display: block; white-space: nowrap; font-size: 0.875rem; color: #6b7280; min-height: 1.25rem; }
 .pillar-step[data-state="upcoming"] .pillar-name { color: #6b7280; font-weight: 500; }
-.pillar-step[data-state="current"] .pillar-link { background: #FDF4EC; }
-.pillar-step[data-state="current"] .pillar-meta { color: #944110; }
+.pillar-step[data-state="current"] .pillar-link { background: var(--tone); }
+.pillar-step[data-state="current"] .pillar-meta { color: #374151; }
 @media (min-width: 1024px) {
   .pillar-step { margin-left: -1px; border-left: 2px solid transparent; }
   .pillar-step[data-state="current"] { border-left-color: #B8530F; }
@@ -404,19 +410,23 @@ a.pillar-link:hover { background: #f3f4f6; }
 /* Question row: index turns into a copper mark once answered */
 .q-index {
   display: flex; align-items: center; justify-content: center;
-  width: 1.75rem; height: 1.75rem; margin-top: 0.1rem;
-  border: 1px solid #d1d5db; border-radius: 9999px;
-  font-size: 0.875rem; font-weight: 600; color: #4b5563;
+  width: 2rem; height: 2rem; margin-top: 0;
+  border-radius: 9999px; background: var(--tone-ink); color: #fff;
+  font-size: 1rem; font-weight: 700; line-height: 1;
 }
-.question-item[data-answered="true"] .q-index { background: #B8530F; border-color: #B8530F; color: #fff; }
-.question-item[data-missing="true"] .q-index { border-color: #d03b3b; color: #d03b3b; }
+.question-item { background-color: var(--tone-soft); border-color: var(--tone-line); }
+.question-item[data-answered="true"] { border-color: #DD8142; }
+.question-item[data-missing="true"] { border-color: #d03b3b; }
+.question-item[data-answered="true"] .q-index { background: #B8530F; font-size: 0; }
+.question-item[data-answered="true"] .q-index::after { content: "\2713"; font-size: 1rem; }
+.question-item[data-missing="true"] .q-index { background: #d03b3b; }
 .question-item[data-missing="true"] label.font-heading { color: #991b1b; }
 
 /* The 1-5 scale: one connected control, each step names itself */
 .rating-group {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--tone-line);
   border-radius: 0.75rem;
   overflow: hidden;
   background: #fff;
@@ -429,18 +439,19 @@ a.pillar-link:hover { background: #f3f4f6; }
   gap: 0.125rem;
   min-height: 3.5rem;
   padding: 0.5rem 0.25rem;
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid var(--tone-line);
   color: #374151;
   cursor: pointer;
   text-align: center;
   transition: background-color .15s ease, color .15s ease;
 }
 .rating-input:first-child + .rating-label { border-left: 0; }
-.rating-num { white-space: nowrap; font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.rating-num { white-space: nowrap; font-size: 1.25rem; font-weight: 700; line-height: 1.25; color: var(--tone-ink); }
 .rating-name { display: none; white-space: nowrap; font-size: 0.875rem; line-height: 1.25; }
 @media (min-width: 640px) { .rating-name { display: block; } .rating-label { min-height: 4rem; } }
-.rating-label:hover { background: #FDF4EC; }
+.rating-label:hover { background: var(--tone-soft); }
 .rating-input:checked + .rating-label { background: #B8530F; color: #fff; }
+.rating-input:checked + .rating-label .rating-num { color: #fff; }
 .rating-input:focus-visible + .rating-label { outline: 2px solid #B8530F; outline-offset: -2px; }
 .rating-ends {
   display: flex; justify-content: space-between; margin-top: 0.5rem; white-space: nowrap;

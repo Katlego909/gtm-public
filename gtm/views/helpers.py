@@ -56,6 +56,22 @@ def _is_htmx(request):
     """Check if request is from HTMX."""
     return request.headers.get('HX-Request') == 'true'
 
+def redirect_full_page(request, to, **kwargs):
+    """Redirect, but as a full page load when the request came from HTMX.
+
+    The dashboard pages live in a different layout from the assessment flow, so
+    swapping them into #main-content would come back blank. HX-Redirect makes the
+    browser navigate instead.
+    """
+    from django.urls import reverse
+    url = reverse(to, kwargs=kwargs or None)
+    if _is_htmx(request):
+        response = HttpResponse(status=204)
+        response["HX-Redirect"] = url
+        return response
+    return redirect(url)
+
+
 def _get_template(request, base_template, partial_template=None):
     """Return partial template for HTMX requests, full template otherwise."""
     if _is_htmx(request) and partial_template:
@@ -76,7 +92,7 @@ def require_session_ownership(view_func):
         session, is_authorized = safe_get_session_or_403(request, session_id)
         if not is_authorized:
             messages.error(request, "Access denied.")
-            return redirect("assessment_list")
+            return redirect_full_page(request, "assessment_list")
         
         # Pass both session object and session_id to preserve wrapped view signatures.
         return view_func(request, session, session_id, *args, **kwargs)

@@ -54,3 +54,20 @@ class AssessmentStepPageTests(TestCase):
         response = self._step(3)
         self.assertContains(response, 'id="delivery-panel"')
         self.assertContains(response, 'id="ai-panel-T20"')
+
+    def test_each_pillar_gets_its_own_tone(self):
+        self.assertContains(self._step(1), 'data-tone="blush"')
+        for q in self.questions[:2]:
+            Response.objects.create(session=self.session, question=q, score=3)
+        self.assertContains(self._step(2), 'data-tone="sage"')
+
+    def test_finishing_over_htmx_navigates_to_the_dashboard_report(self):
+        """The report lives in another layout, so an HTMX submit must trigger a full page load."""
+        for q in self.questions[:4]:
+            Response.objects.create(session=self.session, question=q, score=3)
+        url = reverse("gtm:assessment_step", args=[self.session.uuid, 3])
+        report = reverse("assessment_report", args=[self.session.uuid])
+
+        response = self.client.post(url, {"T20": "4", "T21": "2"}, HTTP_HX_REQUEST="true")
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response["HX-Redirect"], report)

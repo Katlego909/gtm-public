@@ -14,6 +14,14 @@
 
 <div class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50">
     <div class="max-w-6xl mx-auto">
+        {% for message in messages %}
+            <div class="mb-4 px-4 py-3 rounded-lg border text-sm
+                        {% if message.level_tag == 'error' %}bg-red-50 border-red-200 text-red-800
+                        {% elif message.level_tag == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+                        {% else %}bg-indigo-50 border-indigo-200 text-indigo-900{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
         {% include "gtm/partials/results/report_body.html" %}
     </div>
 </div>

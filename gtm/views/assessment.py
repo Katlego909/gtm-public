@@ -48,6 +48,7 @@ from ..services import (_expand_gtm_jargon, _build_question_guidance, _kickoff_p
 from .helpers import (
     _get_template,
     _is_htmx,
+    redirect_full_page,
     _remember_session,
     require_session_ownership,
 )
@@ -94,7 +95,7 @@ def start_assessment(request):
             request,
             "Daily limit reached. Please try again tomorrow or contact us for extended access."
         )
-        return redirect("assessment_list")
+        return redirect_full_page(request, "assessment_list")
 
     # 2) Cooldown (time between new assessments per authenticated user)
     min_seconds_between_assessments = getattr(settings, "MIN_SECONDS_BETWEEN_ASSESSMENTS", 5 * 60)
@@ -112,7 +113,7 @@ def start_assessment(request):
             request,
             f"Please wait about {minutes_left} minute(s) before starting another assessment."
         )
-        return redirect("assessment_list")
+        return redirect_full_page(request, "assessment_list")
 
     if request.method == "POST":
         form = StartAssessmentForm(request.POST)
@@ -160,7 +161,7 @@ def edit_assessment_intro(request, session_id):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("assessment_list")
+        return redirect_full_page(request, "assessment_list")
 
     if request.method == "POST":
         original_referrer = session.referrer
@@ -186,7 +187,7 @@ def resume_assessment(request, session_id):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("assessment_list")
+        return redirect_full_page(request, "assessment_list")
 
     step = _first_incomplete_step(session)
     session.current_step = step
@@ -201,17 +202,21 @@ def resume_latest(request):
     step = _first_incomplete_step(s)
     return redirect("gtm:assessment_step", session_id=s.uuid, step=step)
 
+# Each pillar gets one of the landing page's pastel colors (see app.css [data-tone]).
+PILLAR_TONES = ("blush", "sage", "lilac")
+
+
 @login_required
 def assessment_step(request, session_id, step: int):
     session, is_authorized = safe_get_session_or_403(request, session_id)
     if not is_authorized:
         messages.error(request, "Access denied.")
-        return redirect("assessment_list")
+        return redirect_full_page(request, "assessment_list")
 
     steps = _paginated_questions(session)
     total_steps = len(steps)
     if total_steps == 0:
-        return redirect("assessment_report", session_id=session.uuid)
+        return redirect_full_page(request, "assessment_report", session_id=session.uuid)
 
     # Do not allow skipping past the first incomplete step
     required_step = _first_incomplete_step(session)
@@ -284,7 +289,7 @@ def assessment_step(request, session_id, step: int):
             session.save(update_fields=["current_step", "is_completed", "workspace"])
 
             if next_step > total_steps:
-                return redirect("assessment_report", session_id=session.uuid)
+                return redirect_full_page(request, "assessment_report", session_id=session.uuid)
             
             # For non-final steps, we still compute score for the progress bar or snapshot
             cat_scores, overall = _compute_scores(session)
@@ -355,6 +360,7 @@ def assessment_step(request, session_id, step: int):
     return render(request, "gtm/assessment_step.html", {
         "session": session, "form": form, "step": step, "total_steps": total_steps,
         "pillars": pillars,
+        "tone": PILLAR_TONES[(step - 1) % len(PILLAR_TONES)],
         "category": questions[0].category if questions else None,
         "is_htmx": _is_htmx(request),
         "context_fields": context_fields,
