@@ -257,3 +257,70 @@ class ReflagResetsClosureTests(GapMeasurementTestCase):
         self.assertEqual(updated.status, "open")
         self.assertEqual(updated.closed_reason, "")
         self.assertIsNone(updated.closed_at)
+
+
+class BulkLogMeasurementTests(GapMeasurementTestCase):
+    def _csv(self, text, name="values.csv"):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile(name, text.encode("utf-8"), content_type="text/csv")
+
+    def test_typed_values_are_recorded_and_target_closes_gap(self):
+        win = self._make_metric()
+        mql = self._make_metric(
+            metric="Monthly Qualified Leads", category="Lead Generation", current=80, target=120,
+        )
+        response = self.client.post(reverse("bulk_log_gap_measurements"), {
+            f"value_{win.id}": "43.5", f"value_{mql.id}": "", "note": "June CRM",
+        })
+        self.assertEqual(response.status_code, 200)
+        win.refresh_from_db()
+        mql.refresh_from_db()
+        self.assertEqual(win.status, "closed")
+        self.assertEqual(mql.status, "open")
+        self.assertEqual(GapMetricMeasurement.objects.filter(gap_metric=mql).count(), 0)
+        self.assertEqual(GapMetricMeasurement.objects.get(gap_metric=win).note, "June CRM")
+
+    def test_csv_upload_records_values_and_reports_skipped_rows(self):
+        win = self._make_metric()
+        response = self.client.post(reverse("bulk_log_gap_measurements"), {
+            "csv_file": self._csv("Metric,Value,Note\nwin rate,38%,Q2\nNo Such Metric,5,\nWin Rate,abc,\n"),
+        })
+        self.assertEqual(response.status_code, 200)
+        win.refresh_from_db()
+        self.assertEqual(win.current, 38.0)
+        self.assertEqual(win.status, "open")
+        self.assertEqual(GapMetricMeasurement.objects.get(gap_metric=win).note, "Q2")
+        content = response.content.decode()
+        self.assertIn("no open gap with that name", content)
+        self.assertIn("is not a number", content)
+
+    def test_csv_without_required_columns_saves_nothing(self):
+        win = self._make_metric()
+        response = self.client.post(reverse("bulk_log_gap_measurements"), {
+            "csv_file": self._csv("name,amount\nWin Rate,40\n"),
+        })
+        self.assertContains(response, "must be a header with")
+        self.assertEqual(GapMetricMeasurement.objects.filter(gap_metric=win).count(), 0)
+
+    def test_closed_gaps_and_other_workspaces_are_not_writable(self):
+        closed = self._make_metric(status="closed", closed_reason="manual")
+        other_ws = Workspace.objects.create(name="Other Co")
+        foreign = self._make_metric(
+            metric="Average Deal Size", category="Sales Velocity", workspace=other_ws, user=self.outsider,
+        )
+        self.client.post(reverse("bulk_log_gap_measurements"), {
+            f"value_{closed.id}": "50", f"value_{foreign.id}": "9000",
+            "csv_file": self._csv("metric,value\nAverage Deal Size,9000\n"),
+        })
+        self.assertEqual(GapMetricMeasurement.objects.count(), 0)
+
+    def test_nothing_to_save_shows_error(self):
+        self._make_metric()
+        response = self.client.post(reverse("bulk_log_gap_measurements"), {})
+        self.assertContains(response, "No measurements to save")
+        self.assertEqual(GapMetricMeasurement.objects.count(), 0)
+
+    def test_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse("bulk_log_gap_measurements"))
+        self.assertEqual(response.status_code, 302)

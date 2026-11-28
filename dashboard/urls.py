@@ -42,6 +42,7 @@ urlpatterns = [
     path('gap-metric/<int:pk>/', views.get_gap_metric_row, name='get_gap_metric_row'),
     path('gap-metric/<int:pk>/generate-action-items/', views.generate_action_items_for_gap, name='generate_action_items_for_gap'),
     path('gap-metric/<int:pk>/measure/', views.log_gap_measurement, name='log_gap_measurement'),
+    path('gap-metrics/measure/', views.bulk_log_gap_measurements, name='bulk_log_gap_measurements'),
     path('gap-metric/<int:pk>/resolve/', views.resolve_gap_metric, name='resolve_gap_metric'),
     path('gap-metric/<int:pk>/reopen/', views.reopen_gap_metric, name='reopen_gap_metric'),
     path('gap-suggestions/refresh/', views.refresh_gap_suggestions, name='refresh_gap_suggestions'),

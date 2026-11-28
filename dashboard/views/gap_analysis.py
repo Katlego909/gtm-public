@@ -56,6 +56,7 @@ from ..forms import GapAnalysisMetricForm, ActionItemForm, UserProfileForm, Reso
 from gtm.views import _compute_scores, _band_for_score
 from ..utils import calculate_gap_metric_display_properties
 from ..parsers import log_workspace_activity
+from ..measurement_upload import MeasurementCsvError, parse_measurement_csv, parse_value
 
 logger = logging.getLogger(__name__)
 
@@ -326,12 +327,18 @@ def generate_action_items_for_gap(request, pk):
     return response
 
 
+def _scoped_gap_metric_qs(user, current_workspace):
+    """Workspace members act on workspace metrics, otherwise only the
+    owner's unscoped metrics."""
+    if current_workspace:
+        return GapAnalysisMetric.objects.filter(workspace=current_workspace)
+    return GapAnalysisMetric.objects.filter(user=user, workspace__isnull=True)
+
+
 def _get_scoped_gap_metric_or_404(request, pk):
-    """Shared scope check for per-metric actions: workspace members act on
-    workspace metrics, otherwise only the owner's unscoped metrics."""
+    """Shared scope check for per-metric actions."""
     current_workspace, latest_completed_session = _get_gap_scope(request)
-    metric_qs = GapAnalysisMetric.objects.filter(workspace=current_workspace) if current_workspace \
-        else GapAnalysisMetric.objects.filter(user=request.user, workspace__isnull=True)
+    metric_qs = _scoped_gap_metric_qs(request.user, current_workspace)
     return get_object_or_404(metric_qs, pk=pk), current_workspace, latest_completed_session
 
 
@@ -374,6 +381,84 @@ def log_gap_measurement(request, pk):
         'metric': metric,
         'measurements': metric.measurements.all()[:5],
     })
+
+
+@login_required
+def bulk_log_gap_measurements(request):
+    """Record measured values for several open gaps at once, typed into the
+    form and/or uploaded as a CSV (metric,value[,note]). Every value goes
+    through record_gap_measurement, so the same closure rule applies as for a
+    single check-in."""
+    current_workspace, _ = _get_gap_scope(request)
+    open_metrics = list(
+        _scoped_gap_metric_qs(request.user, current_workspace)
+        .filter(status='open').order_by('category', 'metric', '-id')
+    )
+    context = {'metrics': open_metrics}
+    if request.method != 'POST':
+        return render(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+
+    entries = {}  # metric id -> (metric, value, note); a CSV row overrides a typed value
+    skipped = []
+    typed_note = (request.POST.get('note') or '').strip()
+
+    for metric in open_metrics:
+        raw = (request.POST.get(f'value_{metric.id}') or '').strip()
+        if not raw:
+            continue
+        try:
+            entries[metric.id] = (metric, parse_value(raw), typed_note)
+        except ValueError:
+            skipped.append(f"{metric.metric}: '{raw}' is not a number.")
+
+    upload = request.FILES.get('csv_file')
+    if upload:
+        try:
+            rows, row_errors = parse_measurement_csv(upload)
+        except MeasurementCsvError as exc:
+            context['error'] = str(exc)
+            return render(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+        skipped.extend(row_errors)
+        by_name = {}
+        for metric in open_metrics:
+            by_name.setdefault(metric.metric.lower(), []).append(metric)
+        for row in rows:
+            matches = by_name.get(row.metric.lower(), [])
+            if len(matches) != 1:
+                reason = "matches several open gaps" if matches else "no open gap with that name"
+                skipped.append(f"Row {row.line}: '{row.metric}' {reason}.")
+                continue
+            entries[matches[0].id] = (matches[0], row.value, row.note or 'CSV upload')
+
+    if not entries:
+        context['error'] = "No measurements to save. Type a value or upload a CSV with metric and value columns."
+        context['skipped'] = skipped
+        return render(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+
+    closed_names = []
+    with transaction.atomic():
+        for metric, value, note in entries.values():
+            if record_gap_measurement(metric, value, source='manual', note=note, recorded_by=request.user):
+                closed_names.append(metric.metric)
+
+    toast = f"Logged {len(entries)} measurement{'s' if len(entries) != 1 else ''}."
+    if closed_names:
+        toast += f" Closed: {', '.join(closed_names)}."
+    if skipped:
+        response = render(request, 'dashboard/partials/gap_bulk_measurement_result.html', {
+            'logged': len(entries), 'closed_names': closed_names, 'skipped': skipped,
+        })
+        response['HX-Trigger'] = json.dumps({'gapAnalysisUpdated': True})
+        return response
+
+    response = HttpResponse(status=200)
+    response['HX-Reswap'] = 'none'
+    response['HX-Trigger'] = json.dumps({
+        'closeModal': True,
+        'gapAnalysisUpdated': True,
+        'resourceToast': {'message': toast, 'level': 'success'},
+    })
+    return response
 
 
 @require_http_methods(["POST"])

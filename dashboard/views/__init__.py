@@ -12,6 +12,7 @@ from .helpers import _load_pending_gap_suggestions
 from .gap_analysis import (
     accept_gap_suggestion,
     add_edit_gap_metric,
+    bulk_log_gap_measurements,
     delete_gap_metric,
     gap_analysis_table,
     gap_report,
