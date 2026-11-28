@@ -5,23 +5,43 @@
       <p class="max-w-md text-lg text-gray-600 leading-relaxed">Bring data in, push decisions out, and keep everyone working from the same workspace.</p>
     </div>
 
-    <dl class="reveal reveal-delay-2 mt-12 md:mt-16 grid md:grid-cols-2 gap-x-16 border-t border-gray-300">
-      <div class="group flex gap-5 border-b border-gray-300 py-7">
-        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-butter text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="link" cls="h-5 w-5" %}</span>
-        <div><dt class="text-xl font-bold text-gray-900">HubSpot CRM</dt><dd class="mt-1 text-base text-gray-600 leading-relaxed">Connect HubSpot so agents can read pipeline data and, once you approve, log insights and create follow-up tasks right there.</dd></div>
-      </div>
-      <div class="group flex gap-5 border-b border-gray-300 py-7">
-        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-sage text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="bolt" cls="h-5 w-5" %}</span>
-        <div><dt class="text-xl font-bold text-gray-900">Metrics API</dt><dd class="mt-1 text-base text-gray-600 leading-relaxed">Send measurements from your own systems with an API key, and your tracked gaps update automatically from real, measured numbers.</dd></div>
-      </div>
-      <div class="group flex gap-5 border-b border-gray-300 py-7 md:border-b-0">
-        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-lilac text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="download" cls="h-5 w-5" %}</span>
-        <div><dt class="text-xl font-bold text-gray-900">Reports</dt><dd class="mt-1 text-base text-gray-600 leading-relaxed">Download results as a PDF or Word document, or have the assessment report emailed to any stakeholder who needs it.</dd></div>
-      </div>
-      <div class="group flex gap-5 py-7">
-        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-blush text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="users" cls="h-5 w-5" %}</span>
-        <div><dt class="text-xl font-bold text-gray-900">Workspaces and roles</dt><dd class="mt-1 text-base text-gray-600 leading-relaxed">Invite teammates with admin, manager, contributor or viewer access, run team rounds, and follow an activity feed of what changed.</dd></div>
-      </div>
-    </dl>
+    <ul class="mt-12 md:mt-16 grid md:grid-cols-2 gap-4 md:gap-5">
+      <li class="reveal reveal-delay-1">
+        <div class="group flex h-full gap-5 rounded-3xl bg-white p-7 md:p-8 ring-1 ring-gray-900/5 transition duration-200 hover:ring-gray-900/10 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-butter">{% include "gtm/partials/landing/_icon.html" with name="link" cls="h-5 w-5" %}</span>
+          <div>
+            <h3 class="text-xl font-bold text-gray-900">HubSpot CRM</h3>
+            <p class="mt-1.5 text-base text-gray-600 leading-relaxed">Connect HubSpot so agents can read pipeline data and, once you approve, log insights and create follow-up tasks right there.</p>
+          </div>
+        </div>
+      </li>
+      <li class="reveal reveal-delay-2">
+        <div class="group flex h-full gap-5 rounded-3xl bg-white p-7 md:p-8 ring-1 ring-gray-900/5 transition duration-200 hover:ring-gray-900/10 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-sage">{% include "gtm/partials/landing/_icon.html" with name="bolt" cls="h-5 w-5" %}</span>
+          <div>
+            <h3 class="text-xl font-bold text-gray-900">Metrics API</h3>
+            <p class="mt-1.5 text-base text-gray-600 leading-relaxed">Send measurements from your own systems with an API key, and your tracked gaps update automatically from real, measured numbers.</p>
+          </div>
+        </div>
+      </li>
+      <li class="reveal reveal-delay-3">
+        <div class="group flex h-full gap-5 rounded-3xl bg-white p-7 md:p-8 ring-1 ring-gray-900/5 transition duration-200 hover:ring-gray-900/10 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-lilac">{% include "gtm/partials/landing/_icon.html" with name="download" cls="h-5 w-5" %}</span>
+          <div>
+            <h3 class="text-xl font-bold text-gray-900">Reports</h3>
+            <p class="mt-1.5 text-base text-gray-600 leading-relaxed">Download results as a PDF or Word document, or have the assessment report emailed to any stakeholder who needs it.</p>
+          </div>
+        </div>
+      </li>
+      <li class="reveal reveal-delay-4">
+        <div class="group flex h-full gap-5 rounded-3xl bg-white p-7 md:p-8 ring-1 ring-gray-900/5 transition duration-200 hover:ring-gray-900/10 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-blush">{% include "gtm/partials/landing/_icon.html" with name="users" cls="h-5 w-5" %}</span>
+          <div>
+            <h3 class="text-xl font-bold text-gray-900">Workspaces and roles</h3>
+            <p class="mt-1.5 text-base text-gray-600 leading-relaxed">Invite teammates with admin, manager, contributor or viewer access, run team rounds, and follow an activity feed of what changed.</p>
+          </div>
+        </div>
+      </li>
+    </ul>
   </div>
 </section>

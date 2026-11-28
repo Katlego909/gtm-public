@@ -532,3 +532,59 @@ details[open] > p {
     stroke-dashoffset: 0;
   }
 }
+
+/* ── Human-in-the-loop walkthrough ──
+   The selected step's bar fills over 8s; its animationend moves to the next step.
+   Paused while hovered, focused or off screen; off entirely once the visitor interacts. */
+.hitl-bar {
+  transform: scaleX(0);
+}
+#hitl-process[data-autoplay="on"] .hitl-step[aria-selected="true"] .hitl-bar {
+  animation: gtm-bar-grow 8000ms linear forwards;
+}
+#hitl-process[data-paused="true"] .hitl-bar {
+  animation-play-state: paused;
+}
+.hitl-panel:not([hidden]) {
+  animation: gtm-rise 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hitl-panel:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* ── Loop section: the line draws itself and each step lights up in turn ── */
+@keyframes gtm-line-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes gtm-chip-on {
+  from { opacity: .35; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+.reveal-ready .loop-track .loop-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.reveal-ready .loop-track.is-visible .loop-line {
+  animation: gtm-line-grow 1700ms cubic-bezier(.4, 0, .2, 1) 300ms forwards;
+}
+.reveal-ready .loop-track .loop-chip {
+  opacity: .35;
+}
+.reveal-ready .loop-track.is-visible .loop-chip {
+  animation: gtm-chip-on 450ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready .loop-track .loop-line {
+    transform: none;
+  }
+  .reveal-ready .loop-track .loop-chip {
+    opacity: 1;
+  }
+  .reveal-ready .loop-track.is-visible .loop-line,
+  .reveal-ready .loop-track.is-visible .loop-chip {
+    animation: none;
+  }
+}

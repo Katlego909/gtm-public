@@ -1,31 +1,39 @@
 <section id="how-it-works" class="mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-gray-900 px-6 md:px-14 py-20 md:py-32 scroll-mt-20">
   <div class="max-w-7xl mx-auto">
-    <div class="reveal max-w-2xl">
-      <h2 class="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-white">From first score to a closed gap</h2>
-      <p class="mt-5 text-lg md:text-xl text-gray-300 leading-relaxed">The platform works as a loop. Each pass leaves you with better data than the one before.</p>
+    <div class="reveal grid lg:grid-cols-2 gap-6 lg:gap-16 items-end">
+      <h2 class="max-w-xl text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-white">From first score to a closed gap</h2>
+      <p class="max-w-md text-lg md:text-xl text-gray-300 leading-relaxed">The platform works as a loop. Each pass leaves you with better data than the one before.</p>
     </div>
 
-    <ol class="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-      <li class="group reveal reveal-delay-1">
-        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-butter text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="chart" cls="h-6 w-6" %}</span>
-        <h3 class="mt-5 text-2xl font-bold text-white">Measure</h3>
-        <p class="mt-3 text-base text-gray-300 leading-relaxed">Answer 18 questions in about 10 minutes and attach evidence. A fixed engine then turns your answers into pillar scores and one overall score.</p>
-      </li>
-      <li class="group reveal reveal-delay-2">
-        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-sage text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="search" cls="h-6 w-6" %}</span>
-        <h3 class="mt-5 text-2xl font-bold text-white">Diagnose</h3>
-        <p class="mt-3 text-base text-gray-300 leading-relaxed">Named failure patterns and ranked opportunity points show where the score is being lost, and AI explains the causes in your industry's own terms.</p>
-      </li>
-      <li class="group reveal reveal-delay-3">
-        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-lilac text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="sparkles" cls="h-6 w-6" %}</span>
-        <h3 class="mt-5 text-2xl font-bold text-white">Plan</h3>
-        <p class="mt-3 text-base text-gray-300 leading-relaxed">Agents draft a 30-day plan and the steps behind it. You edit and approve it before any task, metric or CRM record is created.</p>
-      </li>
-      <li class="group reveal reveal-delay-4">
-        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-blush text-gray-900">{% include "gtm/partials/landing/_icon.html" with name="flag" cls="h-6 w-6" %}</span>
-        <h3 class="mt-5 text-2xl font-bold text-white">Close the gap</h3>
-        <p class="mt-3 text-base text-gray-300 leading-relaxed">Track each gap against a target. It closes only on measured data or your sign-off, and then you reassess and compare the new results.</p>
-      </li>
-    </ol>
+    <!-- The four steps sit on one line that draws itself and lights each step in turn; a dashed return path loops back to the start. -->
+    <div class="loop-track reveal relative mt-16 md:mt-20">
+      <div class="loop-line pointer-events-none absolute left-6 right-[calc((100%_-_96px)/4_-_24px)] top-6 hidden h-0.5 rounded-full bg-white/25 lg:block" aria-hidden="true"></div>
+      <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+        <li class="group">
+          <span class="loop-chip relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-butter" style="animation-delay:500ms">{% include "gtm/partials/landing/_icon.html" with name="chart" cls="h-6 w-6" %}</span>
+          <h3 class="mt-5 text-2xl font-bold text-white">Measure</h3>
+          <p class="mt-3 text-base text-gray-300 leading-relaxed">Answer 18 questions in about 10 minutes and attach evidence. A fixed engine then turns your answers into pillar scores and one overall score.</p>
+        </li>
+        <li class="group">
+          <span class="loop-chip relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-sage" style="animation-delay:920ms">{% include "gtm/partials/landing/_icon.html" with name="search" cls="h-6 w-6" %}</span>
+          <h3 class="mt-5 text-2xl font-bold text-white">Diagnose</h3>
+          <p class="mt-3 text-base text-gray-300 leading-relaxed">Named failure patterns and ranked opportunity points show where the score is being lost, and AI explains the causes in your industry's own terms.</p>
+        </li>
+        <li class="group">
+          <span class="loop-chip relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-lilac" style="animation-delay:1340ms">{% include "gtm/partials/landing/_icon.html" with name="sparkles" cls="h-6 w-6" %}</span>
+          <h3 class="mt-5 text-2xl font-bold text-white">Plan</h3>
+          <p class="mt-3 text-base text-gray-300 leading-relaxed">Agents draft a 30-day plan and the steps behind it. You edit and approve it before any task, metric or CRM record is created.</p>
+        </li>
+        <li class="group">
+          <span class="loop-chip relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-gray-900 transition duration-150 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 bg-blush" style="animation-delay:1760ms">{% include "gtm/partials/landing/_icon.html" with name="flag" cls="h-6 w-6" %}</span>
+          <h3 class="mt-5 text-2xl font-bold text-white">Close the gap</h3>
+          <p class="mt-3 text-base text-gray-300 leading-relaxed">Track each gap against a target. It closes only on measured data or your sign-off, and then you reassess and compare the new results.</p>
+        </li>
+      </ol>
+      <div class="relative mb-4 ml-6 mr-[calc((100%_-_96px)/4_-_24px)] mt-12 hidden h-14 rounded-b-3xl border-x-2 border-b-2 border-dashed border-white/25 lg:block" aria-hidden="true">
+        <svg class="absolute -left-[9px] -top-[3px] h-4 w-4 text-white/45" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l6 9H2z"/></svg>
+        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 bg-gray-900 px-4 text-sm text-gray-300">Reassess and go again</span>
+      </div>
+    </div>
   </div>
 </section>

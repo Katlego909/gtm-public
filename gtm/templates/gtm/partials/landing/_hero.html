@@ -1,40 +1,12 @@
 {% load static %}
 <section class="relative isolate mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-indigo-900 px-6 md:px-14 pt-20 md:pt-32 pb-0 overflow-hidden">
-  <!-- Background: leads flow in from the left, narrow at Conversion, leak, then spread out into Delivery. Flat shapes, no text. -->
-  <svg data-parallax="0.18" class="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <!-- Background: three flat, concentric discs rising from the bottom centre behind the dashboard, one per pillar (Demand, Conversion, Delivery). -->
+  <svg data-parallax="0.12" class="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="900" cy="900" r="1020" fill="#632F12"/>
+    <circle cx="900" cy="900" r="760" fill="#6C3615"/>
+    <circle cx="900" cy="900" r="500" fill="#783E19"/>
     <g fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="2">
-    <path d="M0 70 C450 70 600 175 900 175 S1350 100 1800 100"/>
-    <path d="M0 110 C450 110 600 182 900 182 S1350 140 1800 140"/>
-    <path d="M0 150 C450 150 600 189 900 189 S1350 180 1800 180"/>
-    <path d="M0 190 C450 190 600 196 900 196 S1350 205 1800 205"/>
-    <path d="M0 230 C450 230 600 203 900 203 S1350 245 1800 245"/>
-    <path d="M0 270 C450 270 600 210 900 210 S1350 285 1800 285"/>
-    <path d="M0 310 C450 310 600 217 900 217 S1350 325 1800 325"/>
-    <path d="M0 350 C450 350 600 224 900 224 S1350 360 1800 360"/>
-    </g>
-    <g opacity=".5">
-    <circle cx="90" cy="71" r="7" fill="#FBE7A1"/>
-    <circle cx="151" cy="113" r="5" fill="#E9A468"/>
-    <circle cx="1616" cy="143" r="5" fill="#DCD6F5"/>
-    <circle cx="111" cy="151" r="5" fill="#F9D6C2"/>
-    <circle cx="170" cy="190" r="7" fill="#DCD6F5"/>
-    <circle cx="131" cy="229" r="7" fill="#FBE7A1"/>
-    <circle cx="1616" cy="242" r="5" fill="#E9A468"/>
-    <circle cx="90" cy="269" r="5" fill="#FBE7A1"/>
-    <circle cx="151" cy="306" r="5" fill="#F9D6C2"/>
-    <circle cx="111" cy="347" r="7" fill="#DCD6F5"/>
-    <circle cx="1616" cy="352" r="5" fill="#FBE7A1"/>
-    </g>
-    <g opacity=".6">
-    <line x1="734" y1="195" x2="734" y2="303" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <circle cx="734" cy="313" r="5" fill="#E5484D"/>
-    <circle cx="734" cy="185" r="6" fill="#E5484D"/>
-    <line x1="839" y1="213" x2="839" y2="295" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <circle cx="839" cy="305" r="5" fill="#E5484D"/>
-    <circle cx="839" cy="203" r="6" fill="#E5484D"/>
-    <line x1="882" y1="220" x2="882" y2="338" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <circle cx="882" cy="348" r="5" fill="#E5484D"/>
-    <circle cx="882" cy="210" r="6" fill="#E5484D"/>
+      <circle cx="900" cy="900" r="1020"/><circle cx="900" cy="900" r="760"/><circle cx="900" cy="900" r="500"/>
     </g>
   </svg>
 
