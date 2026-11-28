@@ -660,6 +660,9 @@
         if (evt.detail.successful && evt.detail.elt.closest('#modal')) {
             // If the element has data-hx-sustain, don't close automatically
             if (evt.detail.elt.hasAttribute('data-hx-sustain')) return;
+            // A response retargeted into the modal (see render_in_modal) is a
+            // validation error or result to show, not a finished save.
+            if (evt.detail.xhr.getResponseHeader('HX-Retarget') === '#modal-content') return;
             closeModal();
         }
     });

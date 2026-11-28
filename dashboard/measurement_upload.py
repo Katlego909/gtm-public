@@ -35,7 +35,7 @@ def parse_value(raw):
 
 
 def parse_measurement_csv(uploaded_file):
-    """Return ``(rows, row_errors)``; raise MeasurementCsvError if the file
+    """Return ``(rows, row_errors)`` where each error is ``(line, message)``; raise MeasurementCsvError if the file
     itself cannot be used."""
     if uploaded_file.size > MAX_UPLOAD_BYTES:
         raise MeasurementCsvError(f"File is too large (limit {MAX_UPLOAD_BYTES // 1024} KB).")
@@ -60,7 +60,7 @@ def parse_measurement_csv(uploaded_file):
         try:
             value = parse_value(raw_value)
         except ValueError:
-            errors.append(f"Row {line}: '{(raw_value or '').strip()}' is not a number.")
+            errors.append((line, f"Row {line}: '{(raw_value or '').strip()}' is not a number."))
             continue
         note = (record.get(fields['note']) or '').strip() if 'note' in fields else ''
         rows.append(ParsedRow(line=line, metric=metric, value=value, note=note))

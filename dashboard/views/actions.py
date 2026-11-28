@@ -80,6 +80,7 @@ from ..document_processors import (
 # ================================================================
 
 from .helpers import (
+    render_in_modal,
     ai_run_display_state,
     build_task_board_context,
     _ai_gap_suggestions_from_assessment,
@@ -208,7 +209,7 @@ def add_edit_action_item(request, pk=None):
                     'title': title,
                     'instance': instance if instance.pk else None
                 }
-                return render(request, 'dashboard/partials/action_item_form.html', context)
+                return render_in_modal(request, 'dashboard/partials/action_item_form.html', context)
 
             if not is_new_item and previous_status != 'done' and instance.status == 'done':
                 _notify_task_completed(instance, request.user, current_workspace)
@@ -248,7 +249,7 @@ def add_edit_action_item(request, pk=None):
                 'title': title,
                 'instance': instance
             }
-            return render(request, 'dashboard/partials/action_item_form.html', context)
+            return render_in_modal(request, 'dashboard/partials/action_item_form.html', context)
     else:
         try:
             form = ActionItemForm(instance=instance, workspace=current_workspace)

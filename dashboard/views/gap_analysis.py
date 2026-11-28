@@ -92,6 +92,7 @@ from .helpers import (
     _resolve_dashboard_workspace,
     _upsert_gap_metric_in_scope,
     record_gap_measurement,
+    render_in_modal,
     estimate_method_from_generator,
     prepare_gap_metrics_for_display,
 )
@@ -376,7 +377,8 @@ def log_gap_measurement(request, pk):
     else:
         form = GapMeasurementForm()
 
-    return render(request, 'dashboard/partials/gap_measurement_form.html', {
+    renderer = render_in_modal if request.method == 'POST' else render
+    return renderer(request, 'dashboard/partials/gap_measurement_form.html', {
         'form': form,
         'metric': metric,
         'measurements': metric.measurements.all()[:5],
@@ -417,8 +419,8 @@ def bulk_log_gap_measurements(request):
             rows, row_errors = parse_measurement_csv(upload)
         except MeasurementCsvError as exc:
             context['error'] = str(exc)
-            return render(request, 'dashboard/partials/gap_bulk_measurement_fields.html', context)
-        skipped.extend(row_errors)
+            return render_in_modal(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+        csv_skipped = list(row_errors)  # (line, message), sorted by line below
         by_name = {}
         for metric in open_metrics:
             by_name.setdefault(metric.metric.lower(), []).append(metric)
@@ -426,14 +428,15 @@ def bulk_log_gap_measurements(request):
             matches = by_name.get(row.metric.lower(), [])
             if len(matches) != 1:
                 reason = "matches several open gaps" if matches else "no open gap with that name"
-                skipped.append(f"Row {row.line}: '{row.metric}' {reason}.")
+                csv_skipped.append((row.line, f"Row {row.line}: '{row.metric}' {reason}."))
                 continue
             entries[matches[0].id] = (matches[0], row.value, row.note or 'CSV upload')
+        skipped.extend(message for _, message in sorted(csv_skipped))
 
     if not entries:
         context['error'] = "No measurements to save. Type a value or upload a CSV with metric and value columns."
         context['skipped'] = skipped
-        return render(request, 'dashboard/partials/gap_bulk_measurement_fields.html', context)
+        return render_in_modal(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
 
     closed_names = []
     with transaction.atomic():
@@ -445,7 +448,7 @@ def bulk_log_gap_measurements(request):
     if closed_names:
         toast += f" Closed: {', '.join(closed_names)}."
     if skipped:
-        response = render(request, 'dashboard/partials/gap_bulk_measurement_result.html', {
+        response = render_in_modal(request, 'dashboard/partials/gap_bulk_measurement_result.html', {
             'logged': len(entries), 'closed_names': closed_names, 'skipped': skipped,
         })
         response['HX-Trigger'] = json.dumps({'gapAnalysisUpdated': True})
@@ -594,8 +597,10 @@ def add_edit_gap_metric(request, pk=None):
         'instance': instance
     }
     
-    template = 'dashboard/partials/gap_metric_form.html' if request.htmx else 'dashboard/gap_metric_form.html'
-    return render(request, template, context)
+    if request.htmx:
+        renderer = render_in_modal if request.method == 'POST' else render
+        return renderer(request, 'dashboard/partials/gap_metric_form.html', context)
+    return render(request, 'dashboard/gap_metric_form.html', context)
 
 
 @workspace_member_required('session')

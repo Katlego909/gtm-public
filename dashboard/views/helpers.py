@@ -761,6 +761,22 @@ def apply_measured_closure(metric):
     return True
 
 
+def render_in_modal(request, template, context):
+    """Render a response that must appear inside the open modal -- a
+    validation error or a result summary for a modal form.
+
+    Modal forms usually hx-target a container on the page behind the modal so
+    that a successful save can refresh it. Without a retarget, an invalid
+    submit would overwrite that container with the form. The retarget header
+    sends it back into the modal, and the close handler in base.html leaves
+    the modal open for a response carrying it.
+    """
+    response = render(request, template, context)
+    response['HX-Retarget'] = '#modal-content'
+    response['HX-Reswap'] = 'innerHTML'
+    return response
+
+
 def record_gap_measurement(metric, value, *, source, note='', recorded_by=None, api_key=None):
     """Record one genuinely measured value for a gap metric and auto-close
     it if the value reached target. The single write path shared by the

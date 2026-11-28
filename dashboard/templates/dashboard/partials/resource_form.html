@@ -178,6 +178,8 @@
     // Auto-close modal after a successful link-type save (full-page swap).
     // Scoped to the form element itself so it never outlives this modal instance.
     document.getElementById('resource-form').addEventListener('htmx:afterRequest', function(evt) {
+        // A response retargeted into the modal (render_in_modal) is a validation error to show.
+        if (evt.detail.xhr.getResponseHeader('HX-Retarget') === '#modal-content') return;
         if (evt.detail.successful) closeAnyResourceModal();
     });
 })();

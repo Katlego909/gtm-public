@@ -78,6 +78,7 @@ from ..document_processors import (
 # ================================================================
 
 from .helpers import (
+    render_in_modal,
     _ai_gap_suggestions_from_assessment,
     _build_sidebar_notifications_context,
     _clean_json_payload,
@@ -294,7 +295,8 @@ def add_edit_resource(request, pk=None):
         'current_workspace': current_workspace
     }
     
-    return render(request, 'dashboard/partials/resource_form.html', context)
+    renderer = render_in_modal if request.method == 'POST' else render
+    return renderer(request, 'dashboard/partials/resource_form.html', context)
 
 
 @workspace_member_required('session')

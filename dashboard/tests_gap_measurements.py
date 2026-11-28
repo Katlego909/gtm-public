@@ -21,6 +21,8 @@ from gtm.models_workspace import Workspace, WorkspaceMembership
 
 User = get_user_model()
 
+MODAL = "#modal-content"
+
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class GapMeasurementTestCase(TestCase):
@@ -96,6 +98,20 @@ class LogMeasurementTests(GapMeasurementTestCase):
         self.assertEqual(metric.status, "closed")
         self.assertEqual(metric.closed_reason, "target_reached")
         self.assertIsNotNone(metric.closed_at)
+
+    def test_invalid_value_goes_back_into_the_modal(self):
+        """An invalid submit must be retargeted into the modal, which base.html
+        keeps open for such a response; a valid one must not be."""
+        metric = self._make_metric()
+        url = reverse("log_gap_measurement", args=[metric.id])
+        response = self.client.post(url, {"value": ""}, HTTP_HX_REQUEST="true")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["HX-Retarget"], MODAL)
+        self.assertContains(response, "This field is required")
+        self.assertEqual(GapMetricMeasurement.objects.filter(gap_metric=metric).count(), 0)
+
+        ok = self.client.post(url, {"value": "38"}, HTTP_HX_REQUEST="true")
+        self.assertNotEqual(ok.get("HX-Retarget"), MODAL)
 
     def test_lower_is_better_metric_closes_when_value_drops_to_target(self):
         """CAC Payback Period inverts direction: current 11.7 vs target 9.7
@@ -293,6 +309,8 @@ class BulkLogMeasurementTests(GapMeasurementTestCase):
         content = response.content.decode()
         self.assertIn("no open gap with that name", content)
         self.assertIn("is not a number", content)
+        # Skipped rows are reported in file order (row 3 before row 4).
+        self.assertLess(content.index("Row 3:"), content.index("Row 4:"))
 
     def test_csv_without_required_columns_saves_nothing(self):
         win = self._make_metric()
@@ -324,3 +342,40 @@ class BulkLogMeasurementTests(GapMeasurementTestCase):
         self.client.logout()
         response = self.client.get(reverse("bulk_log_gap_measurements"))
         self.assertEqual(response.status_code, 302)
+
+
+class ModalFormErrorTests(GapMeasurementTestCase):
+    """Every dashboard modal form that re-renders itself on invalid input must
+    send the response back into the modal (render_in_modal), not into the page
+    container its success path targets."""
+
+    def _post(self, name, data=None, args=None):
+        return self.client.post(reverse(name, args=args or []), data or {}, HTTP_HX_REQUEST="true")
+
+    def test_bulk_modal_errors_and_summary_stay_in_modal(self):
+        self._make_metric()
+        self.assertEqual(self._post("bulk_log_gap_measurements")["HX-Retarget"], MODAL)
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        csv_file = SimpleUploadedFile(
+            "v.csv", "\n".join(["metric,value", "Win Rate,30", "Nope,1"]).encode(), content_type="text/csv",
+        )
+        summary = self._post("bulk_log_gap_measurements", {"csv_file": csv_file})
+        self.assertEqual(summary["HX-Retarget"], MODAL)
+        self.assertContains(summary, "Skipped rows")
+
+        clean = self._post("bulk_log_gap_measurements", {f"value_{GapAnalysisMetric.objects.first().id}": "1"})
+        self.assertNotIn("HX-Retarget", clean)
+
+    def test_add_gap_metric_invalid_stays_in_modal(self):
+        self.assertEqual(self._post("add_gap_metric", {"metric": "Win Rate"})["HX-Retarget"], MODAL)
+
+    def test_add_action_item_invalid_stays_in_modal(self):
+        self.assertEqual(self._post("add_action_item", {"note": ""})["HX-Retarget"], MODAL)
+
+    def test_add_resource_invalid_stays_in_modal(self):
+        self.assertEqual(self._post("add_resource", {"name": ""})["HX-Retarget"], MODAL)
+
+    def test_get_of_a_modal_form_is_not_retargeted(self):
+        response = self.client.get(reverse("add_gap_metric"), HTTP_HX_REQUEST="true")
+        self.assertNotIn("HX-Retarget", response)
