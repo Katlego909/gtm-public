@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 from gtm.models import AssessmentSession
 from gtm.models_workspace import Workspace
 import uuid
@@ -115,6 +116,16 @@ class GapAnalysisMetric(models.Model):
         max_length=20, choices=ESTIMATE_METHOD_CHOICES, blank=True, default='',
         help_text="Where the current value actually came from -- an AI guess, a deterministic "
                    "fallback formula, a manually typed number, or a real measured check-in.",
+    )
+    created_at = models.DateTimeField(
+        default=timezone.now,
+        help_text="When the gap was created. Rows that existed before this field was added "
+                  "carry the migration time, so their reminder clock starts then.",
+    )
+    last_reminded_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="When a stale-measurement reminder last named this gap "
+                  "(gtm.automations.send_measurement_reminders).",
     )
 
     class Meta:

@@ -1,7 +1,8 @@
 """Deterministic automations and the scheduled job that runs them.
 
 `python manage.py run_automations` (Cloud Run Job, triggered hourly by Cloud
-Scheduler) calls run_due_automations and sweep_stale_runs. Every rule is
+Scheduler) calls run_due_automations, sweep_stale_runs and
+send_measurement_reminders. Every rule is
 plain Python over the database -- no AI calls, no credits -- so a rule
 behaves the same every time and costs nothing to keep running.
 
@@ -253,6 +254,86 @@ def sweep_stale_runs(now=None) -> int:
         _set_item_ai_state(run, "failed", run.error)
         count += 1
     return count
+
+
+# ================================================================
+# Measurement reminders
+# ================================================================
+
+# An open gap is stale once its newest measurement (or, if it was never
+# measured, its creation) is this old; a stale gap is named in a reminder at
+# most this often. Fixed values: there is no per-workspace setting.
+MEASUREMENT_STALE_AFTER = timedelta(days=30)
+MEASUREMENT_REMINDER_EVERY = timedelta(days=7)
+MEASUREMENT_REMINDER_LOCK = "measurement-reminders"
+MEASUREMENT_REMINDER_TITLE = "Gaps due for a new measurement"
+MEASUREMENT_REMINDER_LISTED = 5
+
+
+def send_measurement_reminders(now=None) -> int:
+    """Remind people to re-measure open gaps that have gone stale, so a gap
+    closes on fresh data rather than a number from months ago.
+
+    One digest per workspace goes to the people who can approve agent runs
+    (or to the owner, in personal scope). The marker lives on the gap
+    (last_reminded_at), not in notifications, so clearing a notification or
+    turning off in-app notices can't make the hourly job repeat itself.
+    Returns the number of digests sent.
+    """
+    from django.db.models import Max, Q
+    from django.db.models.functions import Coalesce
+
+    from dashboard.models import GapAnalysisMetric
+    from dashboard.utils_notifications import send_notification
+    from .ai_services import _acquire_lock, _release_lock
+
+    now = now or timezone.now()
+    if not _acquire_lock(MEASUREMENT_REMINDER_LOCK, ttl_seconds=AUTOMATION_LOCK_TTL_SECONDS):
+        return 0
+    try:
+        due = (
+            GapAnalysisMetric.objects.filter(status="open")
+            .annotate(last_measured=Coalesce(Max("measurements__measured_at"), "created_at"))
+            .filter(last_measured__lt=now - MEASUREMENT_STALE_AFTER)
+            .filter(Q(last_reminded_at__isnull=True) | Q(last_reminded_at__lt=now - MEASUREMENT_REMINDER_EVERY))
+            .select_related("workspace", "user")
+            .order_by("last_measured")
+        )
+        groups: Dict[Any, List[Any]] = {}
+        for gap in due:
+            groups.setdefault(gap.workspace_id or ("user", gap.user_id), []).append(gap)
+
+        sent = 0
+        for gaps in groups.values():
+            workspace = gaps[0].workspace
+            if workspace:
+                recipients = _resolve_people(workspace, ["admins"])[0]
+                link = f"/dashboard/gap-report/?workspace={workspace.id}"
+            else:
+                recipients = [gaps[0].user] if gaps[0].user else []
+                link = "/dashboard/gap-report/"
+            if not recipients:
+                continue  # not marked, so it is picked up once someone can receive it
+
+            # Claim these gaps before notifying, so a crash never repeats the reminder.
+            GapAnalysisMetric.objects.filter(id__in=[g.id for g in gaps]).update(last_reminded_at=now)
+
+            names = [g.metric for g in gaps[:MEASUREMENT_REMINDER_LISTED]]
+            more = len(gaps) - len(names)
+            listed = ", ".join(names) + (f" and {more} more" if more else "")
+            message = (
+                f"Not measured in over {MEASUREMENT_STALE_AFTER.days} days: {listed}. "
+                "Log fresh values so gaps close on real numbers."
+            )
+            for person in recipients:
+                send_notification(
+                    recipient=person, workspace=workspace, notification_type="system", level="info",
+                    title=MEASUREMENT_REMINDER_TITLE, message=message, link=link,
+                )
+            sent += 1
+        return sent
+    finally:
+        _release_lock(MEASUREMENT_REMINDER_LOCK)
 
 
 # ================================================================

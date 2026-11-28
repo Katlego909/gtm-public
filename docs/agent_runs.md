@@ -63,6 +63,8 @@ An `Automation` creates a task or notifies people. It fires on a schedule, while
 
 `python manage.py run_automations` runs every due automation. Each automation is claimed under a lock and its `next_run_at` is advanced before it acts, so overlapping runs never act twice. The same command also fails agent runs whose worker died (stuck in planning or running for over 15 minutes with no lock), so they can be retried.
 
+The same command sends **measurement reminders** (`send_measurement_reminders`). An open gap is stale when its newest measurement is 30 or more days old, or, if it was never measured, when it was created that long ago. Each workspace gets one digest to the people who can approve agent runs (personal-scope gaps notify their owner), and a stale gap is named at most once a week. The marker is `GapAnalysisMetric.last_reminded_at`, not the notification, so clearing a notification never causes a repeat. Both thresholds are constants in `gtm/automations.py`, not settings. Delivery follows each person's notification preferences.
+
 ### One-time scheduler setup (production)
 
 `cloudbuild.yaml` updates the job's image on every deploy once the job exists. Create the job and its hourly trigger once (done for production on 2026-10-28). In PowerShell, quote the comma-separated flags (`"--args=manage.py,run_automations"`): unquoted, PowerShell joins them into one argument and the job exits with "can't open file 'manage.py run_automations'".
