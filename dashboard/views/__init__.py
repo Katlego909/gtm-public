@@ -68,7 +68,7 @@ from .workspace_agent_api import (
     document_export,
     document_list_api,
 )
-from .automations import automation_delete, automation_toggle, automations_panel
+from .automations import automation_create, automation_delete, automation_toggle, automations_panel
 from .agent_runs import (
     agent_run_answer,
     agent_run_approve,

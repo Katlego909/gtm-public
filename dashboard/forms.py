@@ -171,3 +171,95 @@ class UserSettingsForm(forms.ModelForm):
             'inapp_workspace_activity': 'Workspace Activity',
             'inapp_ai_insights': 'AI Insights',
         }
+
+
+class AutomationForm(forms.Form):
+    """Builds an Automation from a person's input. The rules are the engine's
+    own (gtm.automations.validate), so a rule made here is held to exactly the
+    same checks as one an agent proposes in a plan; this form only turns
+    missing fields into plain messages first."""
+
+    FIELD = 'w-full p-2 border rounded'
+
+    name = forms.CharField(
+        max_length=120, label="Name",
+        widget=forms.TextInput(attrs={'class': FIELD, 'placeholder': 'e.g. Weekly win rate check'}),
+    )
+    trigger = forms.ChoiceField(label="When", choices=[], widget=forms.Select(attrs={'class': FIELD}))
+    metric = forms.ChoiceField(
+        label="Gap metric", required=False,
+        choices=[('', 'Choose a metric')] + list(GapAnalysisMetric.METRIC_CHOICES),
+        widget=forms.Select(attrs={'class': FIELD}),
+    )
+    frequency = forms.ChoiceField(
+        label="Check", choices=[], initial='weekly', widget=forms.Select(attrs={'class': FIELD}),
+    )
+    action = forms.ChoiceField(label="Then", choices=[], initial='notify', widget=forms.Select(attrs={'class': FIELD}))
+    note = forms.CharField(
+        required=False, max_length=200, label="Task",
+        widget=forms.TextInput(attrs={'class': FIELD, 'placeholder': 'What the task should say'}),
+    )
+    assignee = forms.CharField(
+        required=False, max_length=120, label="Assign to (optional)",
+        widget=forms.TextInput(attrs={'class': FIELD, 'placeholder': 'A teammate or agent name'}),
+    )
+    due_in_days = forms.IntegerField(
+        required=False, min_value=0, max_value=365, label="Due in days (optional)",
+        widget=forms.NumberInput(attrs={'class': FIELD}),
+    )
+    recipients = forms.CharField(
+        required=False, max_length=300, label="Notify", initial='admins',
+        help_text="Teammate names separated by commas, or 'admins' for everyone who can approve agent runs.",
+        widget=forms.TextInput(attrs={'class': FIELD}),
+    )
+    message = forms.CharField(
+        required=False, max_length=500, label="Message",
+        widget=forms.TextInput(attrs={'class': FIELD, 'placeholder': 'What the notification should say'}),
+    )
+
+    def __init__(self, *args, workspace, **kwargs):
+        from gtm.models_automations import Automation
+
+        super().__init__(*args, **kwargs)
+        self.workspace = workspace
+        self.fields['trigger'].choices = Automation.TRIGGER_CHOICES
+        self.fields['frequency'].choices = Automation.FREQUENCY_CHOICES
+        self.fields['action'].choices = Automation.ACTION_CHOICES
+
+    def build_config(self):
+        data = self.cleaned_data
+        config = {}
+        if data['trigger'] == 'metric_off_target':
+            config['metric'] = data['metric']
+        if data['action'] == 'create_task':
+            config['note'] = data['note'].strip()
+            if data['assignee'].strip():
+                config['assignee'] = data['assignee'].strip()
+            if data['due_in_days']:
+                config['due_in_days'] = data['due_in_days']
+        else:
+            config['recipients'] = [r.strip() for r in data['recipients'].split(',') if r.strip()]
+            config['message'] = data['message'].strip()
+        return config
+
+    def clean(self):
+        from gtm.automations import validate
+
+        data = super().clean()
+        if self.errors:
+            return data
+        if data['trigger'] == 'metric_off_target' and not data['metric']:
+            self.add_error('metric', "Choose the gap metric to watch.")
+        if data['action'] == 'create_task' and not data['note'].strip():
+            self.add_error('note', "Say what the task should be.")
+        if data['action'] == 'notify':
+            if not data['recipients'].strip():
+                self.add_error('recipients', "Say who to notify.")
+            if not data['message'].strip():
+                self.add_error('message', "Write the message to send.")
+        if self.errors:
+            return data
+        problems = validate(self.workspace, data['trigger'], data['frequency'], data['action'], self.build_config())
+        if problems:
+            raise forms.ValidationError(problems)
+        return data

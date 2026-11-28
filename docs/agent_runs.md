@@ -59,7 +59,9 @@ Agents never do arithmetic themselves. `profile_data_file` and `compute_metric_f
 
 ## Automations (`gtm/automations.py`)
 
-An `Automation` creates a task or notifies people. It fires on a schedule, while a gap metric is off target, or when tasks are overdue. Rules are deterministic Python with no AI calls or credits. Agents create them only through an approved `create_automation` step. People pause or delete them from **Automations** on the Tasks board.
+An `Automation` creates a task or notifies people. It fires on a schedule, while a gap metric is off target, when tasks are overdue, when a gap is closed, when an assessment is completed, or when the overall score drops. Rules are deterministic Python with no AI calls or credits. People who can approve agent runs create them with **New automation** in the Automations panel on the Tasks board; agents create them only through an approved `create_automation` step. Both go through `gtm.automations.validate`, so the form and an agent plan are held to the same rules. People pause or delete them from the same panel.
+
+The event triggers (`gap_closed`, `assessment_completed`, `score_dropped`) look only at what happened since the automation last ran, or was created if it has not run yet, so a new rule never fires for old events and no event is seen twice. `frequency` is how often the rule checks, not how often the event happens. `score_dropped` compares the newest completed assessment's overall score with the one before it.
 
 `python manage.py run_automations` runs every due automation. Each automation is claimed under a lock and its `next_run_at` is advanced before it acts, so overlapping runs never act twice. The same command also fails agent runs whose worker died (stuck in planning or running for over 15 minutes with no lock), so they can be retried.
 

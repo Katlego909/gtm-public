@@ -1,6 +1,6 @@
 <div id="automations-panel" class="p-6 sm:p-8">
     <h2 class="text-lg font-semibold text-gray-900">Automations</h2>
-    <p class="text-sm text-gray-600 mb-4">Rules that keep running in {{ workspace.name }}: on a schedule, while a gap metric is off target, or when tasks are overdue. Agents set these up only through a plan you approve. Ask Remy to design one.</p>
+    <p class="text-sm text-gray-600 mb-4">Rules that keep running in {{ workspace.name }}: on a schedule, while a gap metric is off target, when tasks are overdue, when a gap closes, when an assessment is completed, or when the overall score drops. Create one here, or ask Remy to design one for you to approve.</p>
 
     {% if error %}
         <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{{ error }}</div>
@@ -40,6 +40,10 @@
     {% endif %}
 
     <div class="mt-6 flex">
+        {% if can_manage %}
+            <button type="button" hx-get="{% url 'automation_create' %}?workspace={{ workspace.id }}" hx-target="#modal-content" hx-swap="innerHTML"
+                    class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">New automation</button>
+        {% endif %}
         <button type="button" onclick="closeModal()" class="ml-auto px-4 py-2 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200">Close</button>
     </div>
 </div>

@@ -471,8 +471,12 @@ def _build_run_write_tools(run: AgentRun, state: Dict[str, Any]) -> List[Any]:
         """Set up a rule that keeps running after this run ends, exactly as
         the approved plan described. `trigger`: schedule (every period),
         metric_off_target (each period while the gap `metric_name` is off
-        target), or tasks_overdue (each period when tasks are overdue).
-        `frequency`: daily, weekly, or monthly. `action`: create_task (needs
+        target), tasks_overdue (each period when tasks are overdue),
+        gap_closed (each period in which a gap was closed),
+        assessment_completed (each period in which an assessment was
+        completed), or score_dropped (each period in which a newly completed
+        assessment scored below the one before). `frequency` is how often
+        the rule checks: daily, weekly, or monthly. `action`: create_task (needs
         `task_note`; optional `assignee` -- teammate or agent name -- and
         `due_in_days`) or notify (needs `recipients` -- teammate names, or
         "admins" -- and `message`). tasks_overdue can only notify.

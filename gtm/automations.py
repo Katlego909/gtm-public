@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from django.utils import timezone
 
-from .models import ActionItem, AgentRun
+from .models import ActionItem, AgentRun, ResultSnapshot
 from .models_automations import Automation, AutomationRun
 
 logger = logging.getLogger(__name__)
@@ -124,8 +124,11 @@ def create_automation(
 # Running
 # ================================================================
 
-def _condition(automation: Automation, today) -> Tuple[bool, str]:
-    """(should act, context sentence)."""
+def _condition(automation: Automation, today, since, now) -> Tuple[bool, str]:
+    """(should act, context sentence). `since` is when this automation last
+    ran (or was created) and `now` when this run claimed its period, so the
+    event triggers look only at what happened in between: nothing fires for
+    old events, and nothing is seen by two runs."""
     if automation.trigger == "metric_off_target":
         from dashboard.views.helpers import _gap_percent_value
 
@@ -146,6 +149,30 @@ def _condition(automation: Automation, today) -> Tuple[bool, str]:
             return False, "No overdue tasks."
         listed = "; ".join(f"{t.note[:60]} (due {t.due_date:%b %d})" for t in overdue)
         return True, f"{len(overdue)} overdue task(s): {listed}"
+    if automation.trigger == "gap_closed":
+        from dashboard.models import GapAnalysisMetric
+
+        closed = list(
+            GapAnalysisMetric.objects.filter(
+                workspace=automation.workspace, status="closed", closed_at__gt=since, closed_at__lte=now,
+            ).order_by("closed_at")[:10]
+        )
+        if not closed:
+            return False, "No gap closed since the last run."
+        return True, f"{len(closed)} gap(s) closed: {', '.join(g.metric for g in closed)}."
+    if automation.trigger in ("assessment_completed", "score_dropped"):
+        snapshots = ResultSnapshot.objects.filter(
+            session__workspace=automation.workspace, session__is_completed=True,
+        ).select_related("session").order_by("-created_at")
+        latest, previous = (list(snapshots[:2]) + [None, None])[:2]
+        if latest is None or not (since < latest.created_at <= now):
+            return False, "No assessment completed since the last run."
+        company = latest.session.company_name or "the latest assessment"
+        if automation.trigger == "assessment_completed":
+            return True, f"{company} was assessed: overall score {latest.overall:g}."
+        if previous is None or latest.overall >= previous.overall:
+            return False, f"The overall score did not drop ({latest.overall:g})."
+        return True, f"The overall score dropped from {previous.overall:g} to {latest.overall:g}."
     return True, ""
 
 
@@ -206,6 +233,7 @@ def run_automation(automation: Automation, now=None) -> Optional[AutomationRun]:
         if not automation.is_active or automation.next_run_at > now:
             return None
         # Claim this period first, so a crash mid-action never repeats it.
+        since = automation.last_run_at or automation.created_at
         next_run = automation.next_run_at
         while next_run <= now:
             next_run += INTERVALS[automation.frequency]
@@ -214,7 +242,7 @@ def run_automation(automation: Automation, now=None) -> Optional[AutomationRun]:
 
         today = timezone.localdate(now)
         try:
-            should_act, context = _condition(automation, today)
+            should_act, context = _condition(automation, today, since, now)
             if should_act:
                 detail, refs = _act(automation, context, today)
                 outcome = "acted"
@@ -345,6 +373,9 @@ def describe(automation: Automation) -> str:
         "schedule": f"every {automation.frequency.removesuffix('ly') if automation.frequency != 'daily' else 'day'}",
         "metric_off_target": f"{automation.frequency}, while {automation.config.get('metric')} is off target",
         "tasks_overdue": f"{automation.frequency}, when tasks are overdue",
+        "gap_closed": f"{automation.frequency}, when a gap is closed",
+        "assessment_completed": f"{automation.frequency}, when an assessment is completed",
+        "score_dropped": f"{automation.frequency}, when the overall score drops",
     }[automation.trigger]
     what = (
         f"create the task \"{automation.config.get('note', '')}\""

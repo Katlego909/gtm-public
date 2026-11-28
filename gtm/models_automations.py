@@ -7,15 +7,20 @@ from django.db import models
 
 class Automation(models.Model):
     """A rule that keeps running after the conversation ends: on a schedule,
-    or whenever a gap metric is off target or tasks go overdue, it creates a
-    task or notifies people. Rules are deterministic (gtm/automations.py) --
-    no AI call or credits per run. Agents can only create one through an
-    approved plan step; people can pause or delete them any time."""
+    or whenever a gap metric is off target, tasks go overdue, a gap closes, an
+    assessment is completed or the overall score drops, it creates a task or
+    notifies people. Rules are deterministic (gtm/automations.py) -- no AI
+    call or credits per run. People who can approve agent runs create them
+    from the Automations panel; agents can only create one through an
+    approved plan step. People can pause or delete them any time."""
 
     TRIGGER_CHOICES = [
         ("schedule", "On a schedule"),
         ("metric_off_target", "While a gap metric is off target"),
         ("tasks_overdue", "When tasks are overdue"),
+        ("gap_closed", "When a gap is closed"),
+        ("assessment_completed", "When an assessment is completed"),
+        ("score_dropped", "When the overall score drops"),
     ]
     ACTION_CHOICES = [
         ("create_task", "Create a task"),

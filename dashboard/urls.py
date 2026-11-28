@@ -72,6 +72,7 @@ urlpatterns = [
 
     # Automations
     path('automations/', views.automations_panel, name='automations_panel'),
+    path('automations/new/', views.automation_create, name='automation_create'),
     path('automations/<uuid:automation_id>/toggle/', views.automation_toggle, name='automation_toggle'),
     path('automations/<uuid:automation_id>/delete/', views.automation_delete, name='automation_delete'),
 
