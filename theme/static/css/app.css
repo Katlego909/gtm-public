@@ -361,3 +361,111 @@ h1, h2, h3, h4, h5, h6 {
     transition: none;
   }
 }
+
+/* ── Landing tour ────────────────────────────────────────
+   Tailwind's .grid would otherwise beat the UA [hidden] rule. */
+.tour-panel[hidden] {
+  display: none;
+}
+
+/* ── Assessment step ─────────────────────────────────────
+   Moved out of assessment_step.html. Colors are the --accent ramp. */
+.rating-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.rating-label:hover {
+  border-color: #DD8142;
+  background: #FDF4EC;
+}
+/* A checked radio turns its label into the selected pill */
+.rating-input:checked + .rating-label {
+  background: #B8530F;
+  color: #fff;
+  border-color: #B8530F;
+}
+.rating-input:focus-visible + .rating-label {
+  outline: 2px solid #B8530F;
+  outline-offset: 2px;
+}
+
+/* Opacity-only entrance; no stagger, nothing that moves layout */
+@keyframes gtm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.question-item {
+  animation: gtm-fade-in 150ms ease-out both;
+}
+
+.delivery-dropzone {
+  border: 2px dashed #F3C79C;
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  background: #FDF4EC;
+  transition: border-color .15s ease, background-color .15s ease;
+  cursor: pointer;
+}
+.delivery-dropzone.drag-over {
+  border-color: #B8530F;
+  background: #FAE3CE;
+}
+.ai-result-panel {
+  border-left: 3px solid #DD8142;
+  background: #FDF4EC;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+/* radios look locked but still submit their value */
+.rating-group.ai-locked .rating-label {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.rating-group.ai-locked .rating-input:checked + .rating-label {
+  background: #CC6620;
+  border-color: #CC6620;
+  opacity: 1;
+}
+.confidence-high   { background: #dcfce7; color: #166534; }
+.confidence-medium { background: #fef9c3; color: #854d0e; }
+.confidence-low    { background: #fee2e2; color: #991b1b; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* ── Page-swap transitions (hx-swap="... transition:true") ──
+   Short cross-fade; browsers without View Transitions just swap. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-item,
+  .spinning {
+    animation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

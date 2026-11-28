@@ -1,4 +1,4 @@
-{% load static %}
+{% load static static_version %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -41,11 +41,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Shared design tokens & component classes -->
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/app.css' %}">
   <!-- Prebuilt Tailwind (theme/tailwind.config.js). Last in <head> on purpose:
        utilities must win over app.css and inline component styles, as
        templates combine them (e.g. app-icon-badge bg-red-50). -->
-  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/tailwind.css' %}">
 </head>
 <body class="bg-slate-50 text-gray-900">
   <!-- Modern Navigation Bar -->

@@ -1,0 +1,200 @@
+{% load static %}
+<section class="relative isolate mx-3 md:mx-6 mt-3 md:mt-8 rounded-[2.5rem] bg-indigo-900 px-6 md:px-14 pt-20 md:pt-32 pb-0 overflow-hidden">
+  <!-- Background: leads flow in from the left, narrow at Conversion, leak, then spread out into Delivery. Flat shapes, no text. -->
+  <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <g fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="2">
+    <path d="M0 70 C450 70 600 175 900 175 S1350 100 1800 100"/>
+    <path d="M0 110 C450 110 600 182 900 182 S1350 140 1800 140"/>
+    <path d="M0 150 C450 150 600 189 900 189 S1350 180 1800 180"/>
+    <path d="M0 190 C450 190 600 196 900 196 S1350 205 1800 205"/>
+    <path d="M0 230 C450 230 600 203 900 203 S1350 245 1800 245"/>
+    <path d="M0 270 C450 270 600 210 900 210 S1350 285 1800 285"/>
+    <path d="M0 310 C450 310 600 217 900 217 S1350 325 1800 325"/>
+    <path d="M0 350 C450 350 600 224 900 224 S1350 360 1800 360"/>
+    </g>
+    <g opacity=".5">
+    <circle cx="90" cy="71" r="7" fill="#FBE7A1"/>
+    <circle cx="151" cy="113" r="5" fill="#E9A468"/>
+    <circle cx="1616" cy="143" r="5" fill="#DCD6F5"/>
+    <circle cx="111" cy="151" r="5" fill="#F9D6C2"/>
+    <circle cx="170" cy="190" r="7" fill="#DCD6F5"/>
+    <circle cx="131" cy="229" r="7" fill="#FBE7A1"/>
+    <circle cx="1616" cy="242" r="5" fill="#E9A468"/>
+    <circle cx="90" cy="269" r="5" fill="#FBE7A1"/>
+    <circle cx="151" cy="306" r="5" fill="#F9D6C2"/>
+    <circle cx="111" cy="347" r="7" fill="#DCD6F5"/>
+    <circle cx="1616" cy="352" r="5" fill="#FBE7A1"/>
+    </g>
+    <g opacity=".6">
+    <line x1="734" y1="195" x2="734" y2="303" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <circle cx="734" cy="313" r="5" fill="#E5484D"/>
+    <circle cx="734" cy="185" r="6" fill="#E5484D"/>
+    <line x1="839" y1="213" x2="839" y2="295" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <circle cx="839" cy="305" r="5" fill="#E5484D"/>
+    <circle cx="839" cy="203" r="6" fill="#E5484D"/>
+    <line x1="882" y1="220" x2="882" y2="338" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <circle cx="882" cy="348" r="5" fill="#E5484D"/>
+    <circle cx="882" cy="210" r="6" fill="#E5484D"/>
+    </g>
+  </svg>
+
+  <div class="relative max-w-7xl mx-auto">
+    <div class="grid lg:grid-cols-[663fr_435fr] gap-8 lg:gap-x-4 items-end">
+      <h1 class="motion-safe:animate-hero-in text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.02] text-white">
+        Find where your <span class="whitespace-nowrap">go-to-market</span> leaks, then close the gap
+      </h1>
+
+      <div class="motion-safe:animate-hero-in [animation-delay:80ms]">
+        <p class="text-lg md:text-xl text-indigo-100 leading-relaxed">
+          Score demand, conversion and delivery. Back every answer with your own documents. Let AI agents draft the plan while you approve each step.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'gtm:start' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Start an assessment</a>
+            <a href="{% url 'gtm:history' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">My assessments</a>
+          {% else %}
+            <a href="{% url 'account_signup' %}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 font-semibold text-gray-900 hover:bg-indigo-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Sign up with invite code</a>
+            <a href="{% url 'account_login' %}" class="inline-flex items-center rounded-xl bg-butter px-6 py-3.5 font-semibold text-gray-900 hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Log in</a>
+          {% endif %}
+        </div>
+        {% if not user.is_authenticated %}
+          <p class="mt-4 text-sm text-indigo-100">
+            Invite-only beta. No code yet? <a href="{% url 'gtm:contact' %}" class="font-semibold text-white underline underline-offset-2">Request access</a>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Illustrated dashboard with sample data: same layout as the real app (sidebar, main, right rail) -->
+    <div class="motion-safe:animate-hero-in [animation-delay:160ms] mt-12 md:mt-16 h-[460px] md:h-[520px] [clip-path:inset(-80px_-80px_0_-80px)]">
+      <div class="rounded-t-[2.25rem] border border-b-0 border-white/25 bg-white/10 p-2 pb-0"><div class="flex overflow-hidden rounded-t-[1.75rem] bg-white ring-1 ring-white/30 shadow-[0_-12px_48px_rgba(0,0,0,0.38)]" role="img" aria-label="Illustrated dashboard with sample data: an overall score of 65, a score trend, pillar performance, an agent plan waiting for approval and an AI-suggested gap.">
+        <!-- sidebar -->
+        <aside class="hidden md:flex w-56 shrink-0 flex-col gap-4 border-r border-gray-100 p-4" aria-hidden="true">
+          <img src="{% static 'images/forge_logo.png' %}" alt="" class="h-8 w-auto self-start object-contain">
+          <div class="rounded-xl border border-indigo-200 px-3 py-2.5 text-center text-xs font-semibold text-indigo-700">+ New assessment</div>
+          <ul class="space-y-1">
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium bg-indigo-50 text-indigo-700">{% include "gtm/partials/landing/_icon.html" with name="chart" cls="h-5 w-5 shrink-0" %}Dashboard</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="tasks" cls="h-5 w-5 shrink-0" %}Tasks</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="flag" cls="h-5 w-5 shrink-0" %}Gaps</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="users" cls="h-5 w-5 shrink-0" %}Workspace</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="briefcase" cls="h-5 w-5 shrink-0" %}Library</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="sparkles" cls="h-5 w-5 shrink-0" %}Agents</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="bolt" cls="h-5 w-5 shrink-0" %}Impact</li>
+            <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-600">{% include "gtm/partials/landing/_icon.html" with name="trend" cls="h-5 w-5 shrink-0" %}Analytics</li>
+          </ul>
+        </aside>
+
+        <!-- main -->
+        <div class="min-w-0 flex-1 bg-slate-50 p-4 md:p-6" aria-hidden="true">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-heading text-lg font-bold text-gray-900">Dashboard overview</p>
+            <div class="flex items-center gap-2">
+              <span class="hidden sm:inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-xs text-gray-500">{% include "gtm/partials/landing/_icon.html" with name="search" cls="h-4 w-4" %}Search</span>
+              <span class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700">Northwind</span>
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">A</span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs text-gray-600">Overall score</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900">65<span class="text-sm font-medium text-gray-500">/100</span></p>
+              <p class="mt-1 text-xs font-medium text-green-700">+25.9 since last</p>
+            </div>
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs text-gray-600">Assessments</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900">6</p>
+              <p class="mt-1 text-xs text-gray-500">completed</p>
+            </div>
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs text-gray-600">Tracked gaps</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900">3</p>
+              <p class="mt-1 text-xs font-medium text-red-600">1 behind target</p>
+            </div>
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs text-gray-600">Tasks done</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900">19</p>
+              <p class="mt-1 text-xs text-gray-500">5.3 days on average</p>
+            </div>
+          </div>
+
+          <div class="mt-3 grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs font-semibold text-gray-900">Score trend</p>
+              <svg viewBox="0 0 360 150" class="mt-2 block h-auto w-full" aria-hidden="true">
+                <g stroke="#E5E7EB" stroke-width="1"><line x1="20" y1="20" x2="350" y2="20"/><line x1="20" y1="60" x2="350" y2="60"/><line x1="20" y1="100" x2="350" y2="100"/><line x1="20" y1="130" x2="350" y2="130"/></g>
+                <path d="M30 96 L105 81 L180 68 L255 71 L330 52 V130 H30 Z" fill="#FDF4EC"/>
+                <polyline points="30,96 105,81 180,68 255,71 330,52" fill="none" stroke="#B8530F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <g fill="#FFFFFF" stroke="#B8530F" stroke-width="2.5"><circle cx="30" cy="96" r="4.5"/><circle cx="105" cy="81" r="4.5"/><circle cx="180" cy="68" r="4.5"/><circle cx="255" cy="71" r="4.5"/><circle cx="330" cy="52" r="4.5"/></g>
+                <g fill="#6B7280" font-size="10" text-anchor="middle"><text x="30" y="146">Jul</text><text x="105" y="146">Aug</text><text x="180" y="146">Sep</text><text x="255" y="146">Oct</text><text x="330" y="146">Nov</text></g>
+              </svg>
+            </div>
+            <div class="rounded-2xl border border-gray-200 bg-white p-4">
+              <p class="text-xs font-semibold text-gray-900">Pillar performance</p>
+              <div class="mt-4 space-y-4">
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Demand</span><span class="font-semibold text-gray-900">67</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[67%] rounded-full bg-indigo-600"></div></div></div>
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Conversion</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
+                <div><div class="flex justify-between text-xs"><span class="text-gray-700">Delivery</span><span class="font-semibold text-gray-900">64</span></div><div class="mt-1.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[64%] rounded-full bg-indigo-600"></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-2xl border border-gray-200 bg-white">
+            <div class="flex items-center justify-between px-4 pt-4">
+              <p class="text-xs font-semibold text-gray-900">Recent assessments</p>
+              <span class="text-xs font-medium text-indigo-700">View all</span>
+            </div>
+            <div class="mt-3 grid grid-cols-[1.5fr_.5fr_1.2fr_.7fr] gap-3 px-4 pb-2 text-xs text-gray-500"><span>Company</span><span>Score</span><span>Stage</span><span>Date</span></div>
+              <div class="grid grid-cols-[1.5fr_.5fr_1.2fr_.7fr] gap-3 border-t border-gray-100 px-4 py-3 text-xs"><span class="font-medium text-gray-900">Northwind Analytics</span><span class="font-semibold text-indigo-700">65</span><span class="text-gray-700">Improve Results</span><span class="text-gray-500">Nov 10</span></div>
+              <div class="grid grid-cols-[1.5fr_.5fr_1.2fr_.7fr] gap-3 border-t border-gray-100 px-4 py-3 text-xs"><span class="font-medium text-gray-900">Northwind Analytics</span><span class="font-semibold text-indigo-700">52</span><span class="text-gray-700">Process &amp; Response</span><span class="text-gray-500">Oct 26</span></div>
+              <div class="grid grid-cols-[1.5fr_.5fr_1.2fr_.7fr] gap-3 border-t border-gray-100 px-4 py-3 text-xs"><span class="font-medium text-gray-900">Northwind Analytics</span><span class="font-semibold text-indigo-700">41</span><span class="text-gray-700">Process &amp; Response</span><span class="text-gray-500">Oct 25</span></div>
+              <div class="grid grid-cols-[1.5fr_.5fr_1.2fr_.7fr] gap-3 border-t border-gray-100 px-4 py-3 text-xs"><span class="font-medium text-gray-900">Northwind Analytics</span><span class="font-semibold text-indigo-700">39</span><span class="text-gray-700">Foundations</span><span class="text-gray-500">Oct 24</span></div>
+          </div>
+        </div>
+
+        <!-- right rail: where the real app shows activity and reviews -->
+        <aside class="hidden lg:flex w-80 shrink-0 flex-col gap-3 border-l border-gray-100 bg-white p-4" aria-hidden="true">
+          <div class="rounded-2xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-gray-900">Remy plans a fix</p>
+              <span class="rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800">Needs approval</span>
+            </div>
+            <ul class="mt-3 space-y-2 text-xs text-gray-700">
+              <li class="flex gap-2"><span class="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-gray-300"></span>Read the last 90 days of closed deals</li>
+              <li class="flex gap-2"><span class="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-gray-300"></span>Measure win rate by lead source</li>
+              <li class="flex gap-2"><span class="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-gray-300"></span>Create a task for three win-loss interviews</li>
+            </ul>
+            <div class="mt-4 flex gap-2">
+              <span class="rounded-lg bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white">Approve</span>
+              <span class="rounded-lg border border-gray-300 px-3.5 py-1.5 text-xs font-semibold text-gray-700">Edit</span>
+              <span class="rounded-lg border border-gray-300 px-3.5 py-1.5 text-xs font-semibold text-gray-700">Reject</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-gray-900">AI-suggested gap</p>
+              <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">-17.1%</span>
+            </div>
+            <p class="mt-2 text-xs font-semibold text-gray-900">Monthly qualified leads</p>
+            <p class="mt-0.5 text-xs text-gray-600">Current 87 &middot; Target 105</p>
+            <div class="mt-4 flex gap-2">
+              <span class="rounded-lg bg-green-600 px-3.5 py-1.5 text-xs font-semibold text-white">Accept</span>
+              <span class="rounded-lg border border-gray-300 px-3.5 py-1.5 text-xs font-semibold text-gray-700">Edit</span>
+              <span class="rounded-lg border border-red-200 px-3.5 py-1.5 text-xs font-semibold text-red-700">Reject</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-gray-900">AI credits</span>
+              <span class="text-gray-600">5 of 750 used</span>
+            </div>
+            <div class="mt-2.5 h-2 rounded-full bg-gray-100"><div class="h-2 w-[3%] rounded-full bg-indigo-600"></div></div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>

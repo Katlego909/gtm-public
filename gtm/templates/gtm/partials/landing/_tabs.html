@@ -1,0 +1,51 @@
+<section id="features" class="pt-20 md:pt-28 pb-0 scroll-mt-20">
+  <div>
+    <div class="max-w-3xl mx-auto text-center px-3">
+      <h2 class="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-gray-900">One workspace for scoring, plans and <span class="whitespace-nowrap">follow-through</span></h2>
+      <p class="mt-5 text-lg md:text-xl text-gray-600 leading-relaxed">The assessment is where you start. Everything after it is what turns a score into pipeline.</p>
+    </div>
+
+    <div role="tablist" aria-label="Platform features" id="tour-tabs" class="mt-12 mb-8 flex gap-2 overflow-x-auto px-3 pb-1 md:justify-center">
+      <button type="button" role="tab" id="tour-tab-score" aria-controls="tour-panel-score" aria-selected="true" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="chart" cls="h-5 w-5" %}Score</button>
+      <button type="button" role="tab" id="tour-tab-track" aria-controls="tour-panel-track" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="trend" cls="h-5 w-5" %}Track</button>
+      <button type="button" role="tab" id="tour-tab-agents" aria-controls="tour-panel-agents" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="sparkles" cls="h-5 w-5" %}Agents</button>
+      <button type="button" role="tab" id="tour-tab-gaps" aria-controls="tour-panel-gaps" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="flag" cls="h-5 w-5" %}Gaps</button>
+      <button type="button" role="tab" id="tour-tab-tasks" aria-controls="tour-panel-tasks" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="tasks" cls="h-5 w-5" %}Tasks</button>
+      <button type="button" role="tab" id="tour-tab-impact" aria-controls="tour-panel-impact" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 px-5 py-2.5 text-base font-medium text-gray-800 hover:bg-gray-200 aria-selected:bg-indigo-100 aria-selected:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{% include "gtm/partials/landing/_icon.html" with name="coins" cls="h-5 w-5" %}Impact</button>
+    </div>
+
+    {% include "gtm/partials/landing/_panel.html" with key="score" bg="bg-lilac" title="See exactly where the points are lost" body="Eighteen questions across Demand, Conversion and Delivery feed a fixed scoring engine, and every report overlays your last assessment on the same radar." p1="A repeatable 0 to 100 score: the same answers always give the same result." p2="Twelve named failure patterns flag what is actually wrong." p3="Every question is ranked by the score points you would recover by fixing it." img1="images/landing/score-card.webp" w1="620" h1="548" alt1="The overall GTM score card showing 65 out of 100, the stage label, and a radar chart for Demand, Conversion and Delivery with the last assessment overlaid." %}
+    {% include "gtm/partials/landing/_panel.html" with key="track" hid="hidden" bg="bg-sage" title="Watch the score move over time" body="Every assessment lands in your workspace dashboard with its history, so progress is visible instead of remembered." p1="A score trend across all of your assessments." p2="Latest score, average score and improvement since the last assessment." p3="Task velocity and pending reviews in the same view." img1="images/landing/score-trend.webp" w1="620" h1="256" alt1="The score trend chart across all assessments." img2="images/landing/dash-tiles.webp" w2="620" h2="332" alt2="Dashboard tiles for total sessions, completed, pending and task velocity." %}
+    {% include "gtm/partials/landing/_panel.html" with key="agents" hid="hidden" bg="bg-blush" title="Three AI agents, each with a job" body="Charlie works on a specific assessment, Milo watches trends and activity across the workspace, and Remy builds the systems and measurements." p1="Ask in plain language, or start from a suggested prompt." p2="Agents plan with read-only tools. Anything that creates or changes something waits for a person to approve the plan." p3="A step counts as done only when a real task, document or record exists." img1="images/landing/agent-chips.webp" w1="620" h1="99" alt1="The agent switcher with Charlie the GTM Agent, Milo for Insights, Remy the GTM Engineer, and a Team option." img2="images/landing/task-card.webp" w2="620" h2="370" alt2="A task Charlie completed with a link to the document it created, and a comment from a person reviewing and approving it." %}
+    {% include "gtm/partials/landing/_panel.html" with key="gaps" hid="hidden" bg="bg-butter" title="Turn weak spots into tracked gaps" body="AI proposes gaps from your assessments, with current and target values. You accept, edit or reject each one before it is tracked." p1="Drafts are labeled as AI estimates until real measurements replace them." p2="A gap closes on measured data or a person's sign-off, never because a task was ticked off." p3="Behind-target gaps can generate action items." img1="images/landing/gap-tiles.webp" w1="620" h1="264" alt1="Gap tiles showing tracked, behind target, on track and average gap." img2="images/landing/gap-card.webp" w2="620" h2="199" alt2="An AI-suggested gap for monthly qualified leads with Accept, Edit Before Add and Reject buttons." %}
+    {% include "gtm/partials/landing/_panel.html" with key="tasks" hid="hidden" bg="bg-lilac" title="A board where agents and people share the work" body="Action items from your gaps land on a kanban board, assigned to people or completed by an agent." p1="Overdue, due this week and unassigned counts across the top." p2="Assign, comment and reorder, or let an agent complete a task." p3="Automation rules create tasks or notify people on a schedule, when a gap goes off target, or when a task is overdue." img1="images/landing/task-stats.webp" w1="620" h1="184" alt1="Task counts for overdue, due this week, unassigned and done this week." img2="images/landing/todo-card.webp" w2="620" h2="214" alt2="An overdue to-do card asking the team to document a one-page ideal customer profile." %}
+    {% include "gtm/partials/landing/_panel.html" with key="impact" hid="hidden" bg="bg-sage" title="See what the work actually produced" body="The impact page counts what the agents delivered, what it cost in AI usage, and an estimate of the consultant time it replaced." p1="Documents created and tasks completed by AI." p2="Measured AI cost next to an estimated value, with the calculation shown." p3="The value is always labeled as an estimate." img1="images/landing/impact-value.webp" w1="620" h1="414" alt1="The Estimated Value card showing time saved, cost avoided and how both are calculated, labeled as an estimate." %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('#tour-tabs [role="tab"]'));
+    var panels = document.querySelectorAll('.tour-panel');
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(function (p) { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    });
+  })();
+</script>

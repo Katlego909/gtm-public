@@ -37,6 +37,17 @@ module.exports = {
         lg: '0.75rem',
         xl: '1rem',
       },
+      // Single page-load entrance for the landing hero. opacity + transform
+      // only (compositor-friendly); callers gate it with motion-safe:.
+      keyframes: {
+        'hero-in': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'hero-in': 'hero-in 240ms ease-out both',
+      },
       boxShadow: {
         sm: 'none',
         DEFAULT: 'none',
@@ -47,6 +58,11 @@ module.exports = {
         inner: 'none',
       },
       colors: {
+        // Flat section colors for the public landing page.
+        butter: '#FBE7A1',
+        sage: '#CDE7D2',
+        lilac: '#DCD6F5',
+        blush: '#F9D6C2',
         indigo: {
           50: '#FDF4EC',
           100: '#FAE3CE',

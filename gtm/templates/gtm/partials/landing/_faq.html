@@ -1,0 +1,64 @@
+<section id="faq" class="pb-20 md:pb-28 scroll-mt-20">
+  <div class="mx-3 md:mx-6 px-6 md:px-14"><div class="max-w-7xl mx-auto">
+    <div class="max-w-2xl mx-auto text-center">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Questions people ask</h2>
+      <p class="mt-4 text-lg text-gray-600 leading-relaxed">Short answers about access, scoring, the AI agents and your data. Something missing? <a href="{% url 'gtm:contact' %}" class="text-indigo-700 hover:text-indigo-800 font-medium underline underline-offset-2">Contact us</a>.</p>
+    </div>
+
+    <div class="mt-14 grid lg:grid-cols-2 gap-3 lg:gap-6 items-start">
+      <div class="space-y-3">
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          Is it free to use?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">There is a free tier. AI features draw on your workspace's AI credits, and paid tiers add more. See the <a href="{% url 'gtm:pricing' %}" class="text-indigo-700 hover:text-indigo-800 font-medium underline underline-offset-2">pricing page</a> for the current limits.</p>
+      </details>
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          Do I need an account?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">Yes. ForgeGTM is currently an invite-only beta, so signing up needs an invite code. If you do not have one, <a href="{% url 'gtm:contact' %}" class="text-indigo-700 hover:text-indigo-800 font-medium underline underline-offset-2">request access</a> and we will get back to you.</p>
+      </details>
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          How long does the assessment take?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">Most people finish in about 10 minutes. It is 18 questions across Demand, Conversion and Delivery, and your progress saves automatically so you can resume later.</p>
+      </details>
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          Can I reassess to track progress?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">Yes. You can start up to three assessments a day, and each new result is compared with your previous one so you can see what improved.</p>
+      </details>
+      </div>
+      <div class="space-y-3">
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          How is my score calculated?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">Scoring is deterministic: the same answers always produce the same score, based on fixed question and pillar weights. AI is used afterward to explain the result in your industry's terms.</p>
+      </details>
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          What can the AI agents do on their own?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">They can read your data and draft a plan. Anything that creates or changes something, such as a task, a metric or a CRM record, runs only after a person approves the plan.</p>
+      </details>
+      <details class="group rounded-2xl bg-gray-100 px-6 py-5">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+          What happens to my answers and uploaded documents?
+          <svg class="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </summary>
+        <p class="mt-3 text-base text-gray-600 leading-relaxed">Your responses and uploaded evidence are used to generate your score, insights and playbook, including analysis by Google's Gemini AI. You can delete your account and its files yourself. See the <a href="{% url 'gtm:privacy' %}" class="text-indigo-700 hover:text-indigo-800 font-medium underline underline-offset-2">Privacy Policy</a> for details.</p>
+      </details>
+      </div>
+    </div>
+  </div></div>
+</section>
