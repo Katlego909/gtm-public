@@ -417,7 +417,7 @@ def bulk_log_gap_measurements(request):
             rows, row_errors = parse_measurement_csv(upload)
         except MeasurementCsvError as exc:
             context['error'] = str(exc)
-            return render(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+            return render(request, 'dashboard/partials/gap_bulk_measurement_fields.html', context)
         skipped.extend(row_errors)
         by_name = {}
         for metric in open_metrics:
@@ -433,7 +433,7 @@ def bulk_log_gap_measurements(request):
     if not entries:
         context['error'] = "No measurements to save. Type a value or upload a CSV with metric and value columns."
         context['skipped'] = skipped
-        return render(request, 'dashboard/partials/gap_bulk_measurement_form.html', context)
+        return render(request, 'dashboard/partials/gap_bulk_measurement_fields.html', context)
 
     closed_names = []
     with transaction.atomic():
