@@ -24,7 +24,7 @@
                 </a>
                 {% endif %}
                 {% if round.status == 'closed' and round.consensus_session %}
-                <a href="{% url 'gtm:results' round.consensus_session.uuid %}" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">View team results</a>
+                <a href="{% url 'assessment_report' round.consensus_session.uuid %}" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">View team results</a>
                 {% endif %}
             </div>
 

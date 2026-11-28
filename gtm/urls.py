@@ -15,22 +15,14 @@ urlpatterns = [
     path("results/<uuid:session_id>/insight/<int:response_id>/", views.insight_status, name="insight_status"),
     path("playbook/<uuid:session_id>/", views.playbook, name="playbook"),
     path("playbook-status/<uuid:session_id>/", views.playbook_status, name="playbook_status"),
-    path("playbook-content-status/<uuid:session_id>/", views.playbook_content_status, name="playbook_content_status"),
     path("next-moves-content/<uuid:session_id>/", views.next_moves_content, name="next_moves_content"),
-    path("playbook-footer-status/<uuid:session_id>/", views.playbook_footer_status, name="playbook_footer_status"),
     path("enrichment-status/<uuid:session_id>/", views.enrichment_status, name="enrichment_status"),
     path("download/<uuid:session_id>/", views.download_report_pdf, name="download"),
     path("history/", views.history, name="history"),
     path("cancel/<uuid:session_id>/", views.cancel_assessment, name="cancel_assessment"),
     path("delete/<uuid:session_id>/", views.delete_assessment, name="delete_assessment"),
     
-    path("actions/add/<uuid:session_id>/", views.action_add, name="action_add"),
-    path("actions/toggle/<int:action_id>/", views.action_toggle, name="action_toggle"),
-    path("actions/update/<int:action_id>/", views.action_update, name="action_update"),
-    path("actions/delete/<int:action_id>/", views.action_delete, name="action_delete"),
     
-    # Evidence upload (used by workspace agent)
-    path("evidence/upload/<uuid:session_id>/", views.upload_strategic_evidence, name="upload_evidence"),
 
     # Delivery document analysis
     path("delivery/<uuid:session_id>/upload/", views.upload_delivery_document, name="upload_delivery_document"),

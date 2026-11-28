@@ -25,6 +25,7 @@ urlpatterns = [
     path('agent/<str:agent_type>/clear/', views.dashboard_workspace_agent_clear_api, name='dashboard_workspace_agent_clear_api'),
     path('agent/<str:agent_type>/context/', views.dashboard_workspace_agent_context_api, name='dashboard_workspace_agent_context_api'),
     path('tasks/', views.tasks_board, name='tasks_board'),
+    path('assessment/<uuid:session_id>/', views.assessment_report, name='assessment_report'),
     path('workspace/hub/', views.workspace_hub, name='workspace_hub'),
     path('kpi/total_sessions/', views.kpi_total_sessions, name='kpi_total_sessions'),
     path('kpi/completed_items/', views.kpi_completed_items, name='kpi_completed_items'),

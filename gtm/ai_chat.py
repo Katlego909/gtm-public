@@ -533,8 +533,7 @@ def _get_chat_client():
     """Returns the shared Vertex AI client (see ai_services._get_client()).
     Consolidated onto ai_services' single cached client/lock so the app
     doesn't maintain two independent genai.Client instances against the
-    same project/location, and so ai_services.cleanup_client() actually
-    releases the client this module uses too."""
+    same project/location."""
     from .ai_services import _get_client
     return _get_client()
 
@@ -885,7 +884,7 @@ def handle_export(session: AssessmentSession, context: Dict) -> str:
     from django.urls import reverse
     
     pdf_url = reverse('gtm:download', args=[session.uuid])
-    playbook_url = reverse('gtm:playbook', args=[session.uuid])
+    playbook_url = reverse('assessment_report', args=[session.uuid]) + '#next-moves'
     
     response = f"""**Export Options**
 
@@ -921,7 +920,7 @@ Discussion Topics:
 - Create actionable 30-60-90 day implementation plan
 - Q&A and next steps
 
-Assessment Link: https://yourgdomain.com/results/{session.uuid}/
+Assessment Link: https://yourgdomain.com/dashboard/assessment/{session.uuid}/
 """
     
     # Suggest available times (next week, business hours)

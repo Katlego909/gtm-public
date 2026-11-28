@@ -82,31 +82,6 @@ def require_session_ownership(view_func):
         return view_func(request, session, session_id, *args, **kwargs)
     return wrapper
 
-def require_action_ownership(view_func):
-    """
-    Decorator to enforce ActionItem ownership.
-    Checks if the user owns the session associated with the action item.
-    """
-    @wraps(view_func)
-    def wrapper(request, action_id, *args, **kwargs):
-        action = get_object_or_404(ActionItem, pk=action_id)
-
-        if not request.user.is_authenticated:
-            messages.error(request, "Please sign in to continue.")
-            return redirect("account_login")
-
-        if not action.session:
-            messages.error(request, "Invalid action item.")
-            return redirect("gtm:history")
-
-        _, is_authorized = safe_get_session_or_403(request, action.session_id)
-        if not is_authorized:
-            messages.error(request, "Access denied.")
-            return redirect("gtm:history")
-
-        # Pass both action and action_id to view for correct signature
-        return view_func(request, action, action_id, *args, **kwargs)
-    return wrapper
 
 def _remember_session(request, sess_uuid):
     request.session.setdefault("gtm_sessions", [])

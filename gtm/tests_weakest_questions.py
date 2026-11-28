@@ -81,7 +81,7 @@ class WeakestQuestionsTieBreakTests(TestCase):
 
         self._make_snapshot(session)
 
-        response = self.client.get(reverse("gtm:results", args=[session.uuid]))
+        response = self.client.get(reverse("assessment_report", args=[session.uuid]))
         self.assertEqual(response.status_code, 200)
 
         weakest = response.context["weakest_questions"]
@@ -104,7 +104,7 @@ class WeakestQuestionsTieBreakTests(TestCase):
 
         self._make_snapshot(session)
 
-        response = self.client.get(reverse("gtm:results", args=[session.uuid]))
+        response = self.client.get(reverse("assessment_report", args=[session.uuid]))
         self.assertEqual(response.status_code, 200)
 
         weakest = response.context["weakest_questions"]

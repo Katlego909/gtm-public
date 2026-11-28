@@ -139,4 +139,4 @@ def team_round_close(request, workspace_id, round_id):
     except RoundNotReady as exc:
         messages.error(request, str(exc))
         return redirect(_round_url(team_round))
-    return redirect("gtm:results", session_id=session.uuid)
+    return redirect("assessment_report", session_id=session.uuid)

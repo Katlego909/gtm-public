@@ -253,7 +253,7 @@
                         <td class="px-4 py-3 text-sm text-gray-600">{{ assessment.band_stage }}</td>
                         <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ assessment.created_at|date:"M d, Y" }}</td>
                         <td class="px-4 py-3 text-sm whitespace-nowrap">
-                            <a href="{% url 'gtm:results' assessment.uuid %}"
+                            <a href="{% url 'assessment_report' assessment.uuid %}"
                                class="text-indigo-600 hover:text-indigo-800 font-medium">
                                 View Report
                             </a>

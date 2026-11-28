@@ -60,10 +60,6 @@ def _clean_md(text: str) -> str:
     return text.strip()
 
 
-def _trunc(text: str, max_len: int = 160) -> str:
-    if len(text) <= max_len:
-        return text
-    return text[:max_len].rsplit(' ', 1)[0] + '…'
 
 
 def _slugify_filename_part(text: str, fallback: str = "untitled", max_len: int = None) -> str:

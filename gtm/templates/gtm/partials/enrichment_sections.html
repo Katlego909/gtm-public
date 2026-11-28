@@ -1,4 +1,4 @@
-<div id="enrichment-container"
+<div id="enrichment-container" class="mt-8 space-y-4"
   {% if still_loading %}
   hx-get="{% url 'gtm:enrichment_status' session.uuid %}"
   hx-trigger="every 3s"
@@ -7,80 +7,62 @@
   {% endif %}>
 
   {% if fin_html %}
-  <div class="mt-6 mx-8 rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-6">
-    <h3 class="text-sm font-semibold text-emerald-800 mb-3">Financial Impact Estimates</h3>
+  <section class="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
+    <h3 class="text-base font-semibold text-emerald-800 mb-3">Financial impact estimates</h3>
     <div class="text-sm prose prose-slate max-w-none prose-emerald">
       {{ fin_html }}
     </div>
-    <p class="text-xs text-emerald-600 mt-4 italic">
+    <p class="text-xs text-emerald-700 mt-4 italic">
       AI-generated estimates based on your company data. Validate with your finance team before making budget decisions.
     </p>
-  </div>
+  </section>
   {% elif fin_no_credits %}
-  <div class="mt-6 mx-8 rounded-xl border border-amber-200 bg-amber-50 px-6 py-5">
-    <h3 class="text-sm font-semibold text-amber-700 mb-2 flex items-center gap-2">
-      <i class="fas fa-battery-empty text-amber-500"></i>
-      Financial Impact Estimates
-    </h3>
-    <p class="text-sm text-amber-600 italic">This workspace has used all of its AI credits for the current period. Once your credits reset, try regenerating your playbook to get financial estimates.</p>
-  </div>
+  <section class="rounded-xl border border-amber-200 bg-amber-50 p-6">
+    <h3 class="text-base font-semibold text-amber-700 mb-2">Financial impact estimates</h3>
+    <p class="text-sm text-amber-700">This workspace has used all of its AI credits for the current period. Once your credits reset, regenerate your playbook to get financial estimates.</p>
+  </section>
   {% elif fin_failed %}
-  <div class="mt-6 mx-8 rounded-xl border border-gray-200 bg-gray-50 px-6 py-5">
-    <h3 class="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
-      <i class="fas fa-chart-line text-gray-400"></i>
-      Financial Impact Estimates
-    </h3>
-    <p class="text-sm text-gray-400 italic">Could not generate financial estimates for this assessment. This sometimes happens due to a temporary API issue — try regenerating your playbook to retry.</p>
-  </div>
+  <section class="rounded-xl border border-gray-200 bg-gray-50 p-6">
+    <h3 class="text-base font-semibold text-gray-600 mb-2">Financial impact estimates</h3>
+    <p class="text-sm text-gray-500">Financial estimates could not be generated for this assessment, usually because of a temporary API issue. Regenerate your playbook to retry.</p>
+  </section>
   {% else %}
-  <div class="mt-6 mx-8 rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-6 animate-pulse">
-    <h3 class="text-sm font-semibold text-emerald-800 mb-3 flex items-center gap-2">
-      <i class="fas fa-spinner fa-spin text-emerald-600"></i>
-      Generating Financial Estimates...
-    </h3>
+  <section class="rounded-xl border border-emerald-200 bg-emerald-50 p-6 motion-safe:animate-pulse">
+    <h3 class="text-base font-semibold text-emerald-800 mb-3">Generating financial estimates</h3>
     <div class="space-y-3">
       <div class="h-4 bg-emerald-200 rounded w-3/4"></div>
       <div class="h-4 bg-emerald-200 rounded w-5/6"></div>
       <div class="h-4 bg-emerald-200 rounded w-4/5"></div>
     </div>
-  </div>
+  </section>
   {% endif %}
 
   {% if comp_html %}
-  <div class="mt-4 mx-8 rounded-xl border border-blue-200 bg-blue-50 px-6 py-6 mb-6">
-    <h3 class="text-sm font-semibold text-blue-800 mb-3">Competitive Gap Analysis</h3>
+  <section class="rounded-xl border border-blue-200 bg-blue-50 p-6">
+    <h3 class="text-base font-semibold text-blue-800 mb-3">Competitive gap analysis</h3>
     <div class="text-sm prose prose-slate max-w-none prose-blue">
       {{ comp_html }}
     </div>
-  </div>
+  </section>
   {% elif comp_no_credits %}
-  <div class="mt-4 mx-8 rounded-xl border border-amber-200 bg-amber-50 px-6 py-5 mb-6">
-    <h3 class="text-sm font-semibold text-amber-700 mb-2 flex items-center gap-2">
-      <i class="fas fa-battery-empty text-amber-500"></i>
-      Competitive Gap Analysis
-    </h3>
-    <p class="text-sm text-amber-600 italic">This workspace has used all of its AI credits for the current period. Once your credits reset, try regenerating your playbook to get a competitive analysis.</p>
-  </div>
+  <section class="rounded-xl border border-amber-200 bg-amber-50 p-6">
+    <h3 class="text-base font-semibold text-amber-700 mb-2">Competitive gap analysis</h3>
+    <p class="text-sm text-amber-700">This workspace has used all of its AI credits for the current period. Once your credits reset, regenerate your playbook to get a competitive analysis.</p>
+  </section>
   {% elif comp_failed %}
-  <div class="mt-4 mx-8 rounded-xl border border-gray-200 bg-gray-50 px-6 py-5 mb-6">
-    <h3 class="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
-      <i class="fas fa-shield-alt text-gray-400"></i>
-      Competitive Gap Analysis
-    </h3>
-    <p class="text-sm text-gray-400 italic">Could not generate competitive analysis for this assessment. This sometimes happens due to a temporary API issue — try regenerating your playbook to retry.</p>
-  </div>
+  <section class="rounded-xl border border-gray-200 bg-gray-50 p-6">
+    <h3 class="text-base font-semibold text-gray-600 mb-2">Competitive gap analysis</h3>
+    <p class="text-sm text-gray-500">The competitive analysis could not be generated for this assessment, usually because of a temporary API issue. Regenerate your playbook to retry.</p>
+  </section>
   {% else %}
-  <div class="mt-4 mx-8 rounded-xl border border-blue-200 bg-blue-50 px-6 py-6 mb-6 animate-pulse">
-    <h3 class="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
-      <i class="fas fa-spinner fa-spin text-blue-600"></i>
-      Generating Competitive Analysis...
-    </h3>
+  <section class="rounded-xl border border-blue-200 bg-blue-50 p-6 motion-safe:animate-pulse">
+    <h3 class="text-base font-semibold text-blue-800 mb-3">Generating competitive analysis</h3>
     <div class="space-y-3">
       <div class="h-4 bg-blue-200 rounded w-3/4"></div>
       <div class="h-4 bg-blue-200 rounded w-5/6"></div>
       <div class="h-4 bg-blue-200 rounded w-4/5"></div>
     </div>
-  </div>
+  </section>
   {% endif %}
 
 </div>

@@ -1,0 +1,21 @@
+<header class="hidden md:flex h-16 bg-white border-b border-gray-200 justify-between items-center px-8 flex-shrink-0">
+    <div class="flex items-center gap-4 min-w-0">
+        <a href="{% url 'dashboard' %}"
+           hx-get="{% url 'dashboard' %}"
+           hx-target="#main-content"
+           hx-select="#main-content"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           class="text-sm font-medium text-gray-600 hover:text-gray-900">Dashboard</a>
+        <span class="text-gray-300" aria-hidden="true">/</span>
+        <h1 class="text-xl font-bold text-gray-800 break-words">{{ session.company_name|default:"Assessment report" }}</h1>
+    </div>
+    <a href="{% url 'gtm:download' session.uuid %}"
+       class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold hover:bg-gray-50 transition">Download PDF</a>
+</header>
+
+<div class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50">
+    <div class="max-w-6xl mx-auto">
+        {% include "gtm/partials/results/report_body.html" %}
+    </div>
+</div>

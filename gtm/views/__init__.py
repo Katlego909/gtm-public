@@ -10,7 +10,6 @@ from .helpers import (
     _get_template,
     _is_htmx,
     _remember_session,
-    require_action_ownership,
     require_session_ownership,
 )
 
@@ -34,8 +33,6 @@ from .playbook import (
     insight_status,
     next_moves_content,
     playbook,
-    playbook_content_status,
-    playbook_footer_status,
     playbook_status,
 )
 from .documents import (
@@ -47,13 +44,8 @@ from .documents import (
     get_delivery_documents,
     upload_category_document,
     upload_delivery_document,
-    upload_strategic_evidence,
 )
 from .actions import (
-    action_add,
-    action_delete,
-    action_toggle,
-    action_update,
     cancel_assessment,
     delete_assessment,
 )

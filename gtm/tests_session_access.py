@@ -116,24 +116,24 @@ class SessionAccessControlTests(TestCase):
         """Authenticated user can access their own session."""
         self.client.login(username='user1', password='pass1')
         
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
         self.assertEqual(response.status_code, 200)
 
     def test_user2_cannot_access_user1_session(self):
         """Authenticated user cannot access another user's session."""
         self.client.login(username='user2', password='pass2')
         
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
         self.assertEqual(response.status_code, 403)
 
     def test_user3_cannot_access_any_workspace_session(self):
         """User outside workspace cannot access workspace sessions."""
         self.client.login(username='user3', password='pass3')
         
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
         self.assertEqual(response.status_code, 403)
         
-        response = self.client.get(reverse('gtm:results', args=[self.session2.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session2.uuid]))
         self.assertEqual(response.status_code, 403)
 
     def test_different_client_ids_denied_anonymous(self):
@@ -141,23 +141,31 @@ class SessionAccessControlTests(TestCase):
         # Try to access session3 (client_1) with client_2 cookie
         self.client.cookies['gtm_client'] = 'client_2'
         
-        response = self.client.get(reverse('gtm:results', args=[self.session3.uuid]))
-        self.assertEqual(response.status_code, 403)
+        response = self.client.get(reverse('assessment_report', args=[self.session3.uuid]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response['Location'])
 
     def test_correct_client_id_still_denied_anonymous_access(self):
         """Anonymous users are denied even when client_id matches."""
         # Access session3 (client_1) with matching client_1 cookie
         self.client.cookies['gtm_client'] = 'client_1'
 
-        response = self.client.get(reverse('gtm:results', args=[self.session3.uuid]))
-        self.assertEqual(response.status_code, 403)
+        response = self.client.get(reverse('assessment_report', args=[self.session3.uuid]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response['Location'])
 
-    def test_playbook_endpoint_access_control(self):
-        """Playbook endpoint enforces access control."""
+    def test_old_report_urls_redirect_to_the_dashboard_report(self):
+        """The old results and playbook URLs permanently redirect; access control applies on the report."""
+        report_url = reverse('assessment_report', args=[self.session1.uuid])
+
         self.client.login(username='user2', password='pass2')
-        
-        response = self.client.get(reverse('gtm:playbook', args=[self.session1.uuid]))
-        self.assertEqual(response.status_code, 403)
+        results = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        self.assertRedirects(results, report_url, fetch_redirect_response=False, status_code=301)
+
+        playbook = self.client.get(reverse('gtm:playbook', args=[self.session1.uuid]))
+        self.assertRedirects(playbook, report_url + '#next-moves', fetch_redirect_response=False, status_code=301)
+
+        self.assertEqual(self.client.get(report_url).status_code, 403)
 
     def test_download_pdf_endpoint_access_control(self):
         """PDF download endpoint enforces access control."""
@@ -188,7 +196,7 @@ class SessionAccessControlTests(TestCase):
         self.client.login(username='user1', password='pass1')
         
         fake_uuid = uuid4()
-        response = self.client.get(reverse('gtm:results', args=[fake_uuid]))
+        response = self.client.get(reverse('assessment_report', args=[fake_uuid]))
         self.assertEqual(response.status_code, 403)
 
     def test_workspace_member_can_access_workspace_session(self):
@@ -204,7 +212,7 @@ class SessionAccessControlTests(TestCase):
         self.client.login(username='user3', password='pass3')
         
         # Now user3 should be able to access session1 (in workspace1)
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
         self.assertEqual(response.status_code, 200)
 
     def test_inactive_workspace_member_denied(self):
@@ -219,7 +227,7 @@ class SessionAccessControlTests(TestCase):
         
         self.client.login(username='user3', password='pass3')
         
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
         self.assertEqual(response.status_code, 403)
 
     def test_session_without_workspace_owner_only(self):
@@ -234,16 +242,17 @@ class SessionAccessControlTests(TestCase):
         
         # user1 can access (owns it)
         self.client.login(username='user1', password='pass1')
-        response = self.client.get(reverse('gtm:results', args=[session_no_ws.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[session_no_ws.uuid]))
         self.assertEqual(response.status_code, 200)
         
         # user2 cannot access (not owner, no workspace)
         self.client.login(username='user2', password='pass2')
-        response = self.client.get(reverse('gtm:results', args=[session_no_ws.uuid]))
+        response = self.client.get(reverse('assessment_report', args=[session_no_ws.uuid]))
         self.assertEqual(response.status_code, 403)
 
     def test_unauthenticated_access_to_authenticated_sessions(self):
         """Unauthenticated user cannot access authenticated user sessions."""
         # Try to access user1's session without login
-        response = self.client.get(reverse('gtm:results', args=[self.session1.uuid]))
-        self.assertEqual(response.status_code, 403)
+        response = self.client.get(reverse('assessment_report', args=[self.session1.uuid]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response['Location'])

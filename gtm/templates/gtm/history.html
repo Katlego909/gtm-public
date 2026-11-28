@@ -113,28 +113,13 @@
               <div class="flex flex-row lg:flex-col gap-2 flex-shrink-0 w-full lg:w-auto">
                 {% if r.session.is_completed %}
                   <!-- Completed Actions -->
-                  <a href="{% url 'gtm:results' r.session.uuid %}" 
-                     hx-get="{% url 'gtm:results' r.session.uuid %}" 
-                     hx-target="#main-content" 
-                     hx-select="#main-content"
-                     hx-swap="innerHTML" 
-                     hx-push-url="true"
+                  <a href="{% url 'assessment_report' r.session.uuid %}"
                      class="app-primary-button flex-1 lg:flex-none px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm whitespace-nowrap">
                     <i class="fas fa-chart-bar"></i>
                     <span class="hidden sm:inline">View Results</span>
                     <span class="sm:hidden">Results</span>
                   </a>
                   
-                  <a href="{% url 'gtm:playbook' r.session.uuid %}" 
-                     hx-get="{% url 'gtm:playbook' r.session.uuid %}" 
-                     hx-target="#main-content" 
-                     hx-select="#main-content"
-                     hx-swap="innerHTML" 
-                     hx-push-url="true"
-                     class="app-secondary-button flex-1 lg:flex-none px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm whitespace-nowrap">
-                    <i class="fas fa-book"></i>
-                    <span>Playbook</span>
-                  </a>
                   
                   <a href="{% url 'gtm:download' r.session.uuid %}" class="app-secondary-button flex-1 lg:flex-none px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm whitespace-nowrap">
                     <i class="fas fa-download"></i>

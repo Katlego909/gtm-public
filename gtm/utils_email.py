@@ -66,8 +66,8 @@ def send_snapshot_report_email(snapshot):
         # Absolute URLs for email links
         "admin_session_url": base_url + f"/admin/{session._meta.app_label}/{session._meta.model_name}/{session.pk}/change/",
         "admin_snapshot_url": base_url + f"/admin/{snapshot._meta.app_label}/{snapshot._meta.model_name}/{snapshot.pk}/change/",
-        "public_report_url": base_url + reverse('gtm:results', args=[session.uuid]),
-        "playbook_url": base_url + reverse('gtm:playbook', args=[session.uuid]),
+        "public_report_url": base_url + reverse('assessment_report', args=[session.uuid]),
+        "playbook_url": base_url + reverse('assessment_report', args=[session.uuid]) + '#next-moves',
         "pdf_download_url": base_url + reverse('gtm:download', args=[session.uuid]),
         
         # Branding

@@ -50,8 +50,10 @@ Because AI generation (Playbooks, Diagnostics) is non-blocking, the frontend use
 -   **States:**
     -   `pending`: Triggers `_kickoff_playbook_generation`.
     -   `generating`: Returns an HTMX loading indicator with `hx-trigger="every 2s"`.
-    -   `done`: Returns the final "View Playbook" button or content.
-    -   `failed`: Returns a retry button.
+    -   `done`: Returns the "Read the 30-day playbook" button, which anchors to the Recommended Next Moves section of the assessment report.
+    -   `failed`: Returns a failure notice.
+
+The playbook no longer has its own page, and the report lives in the dashboard shell at `/dashboard/assessment/<uuid>/` (`assessment_report`, built by `gtm.report.build_report_context`). `/results/<uuid>/` and `/playbook/<uuid>/` permanently redirect there (the latter to `#next-moves`). The report renders the playbook plus the financial and competitive sections (`enrichment_status`).
 
 ### Implementation: AI Diagnostic Insights
 Similar to the playbook, individual question insights are generated in batches to minimize latency.
@@ -108,4 +110,4 @@ The dashboard features an agentic chat interface that can mutate the database st
 The `download_report` view generates a professional executive PDF using **ReportLab**.
 
 -   **Performance:** The PDF is generated in-memory using `BytesIO` and returned as a `FileResponse`.
--   **Security:** Generation requires the same `safe_get_session_or_403` check as the results page, ensuring sensitive strategic data is never exposed.
+-   **Security:** Generation requires the same `safe_get_session_or_403` check as the assessment report, ensuring sensitive strategic data is never exposed.

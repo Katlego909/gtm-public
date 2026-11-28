@@ -94,7 +94,7 @@ class ResultsQueryOptimizationTests(TestCase):
 	def test_results_view_query_count_does_not_scale_linearly(self):
 		session = self._build_session_with_responses(question_count=36)
 
-		url = reverse("gtm:results", args=[session.uuid])
+		url = reverse("assessment_report", args=[session.uuid])
 		with CaptureQueriesContext(connection) as ctx:
 			response = self.client.get(url)
 

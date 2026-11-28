@@ -17,7 +17,7 @@
           {% for r in recommendations %}
             <div class="p-3 border rounded-lg hover:border-indigo-300 transition">
               <h5 class="font-semibold text-gray-900 mb-1 break-words">{{ r.keyword|capfirst }}</h5>
-              <p class="text-sm text-gray-600 mb-2 break-words">{{ r.description|truncatechars:80 }}</p>
+              <p class="text-sm text-gray-600 mb-2 break-words">{{ r.description }}</p>
               <div class="flex justify-between items-center text-xs">
                   <span class="text-gray-500 break-words">{{ r.tool_list|join:", " }}</span>
                   {% if r.url %}

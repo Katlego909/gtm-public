@@ -409,3 +409,61 @@ def _save_snapshot(session, cat_scores, overall, band, labels, values):
             "utm_medium", "utm_campaign", "referrer"
         ]) # Save changes made by transfer_firmographics_to_snapshot
     return snap
+
+
+def autopopulate_action_items(session, scoring_context, snap=None):
+    """Seed the task list the first time a finished assessment is viewed.
+
+    About 90% of tasks come from the AI playbook (Gemini extraction), 10% from
+    the scoring engine's top quick_win. ActionItem.objects.create_deduped and
+    the DB constraints in ActionItem.Meta are what guarantee no duplicate rows;
+    the lock is only a cost-saving fast path so two racing requests do not both
+    pay for a Gemini extraction call.
+    """
+    from datetime import timedelta
+    from .ai_services import _acquire_lock, _release_lock, extract_tasks_from_playbook
+    from .models import ActionItem
+
+    if not scoring_context or session.actions.exists():
+        return
+    _autopop_lock_key = f"gtm:actionitem:autopopulate:{session.pk}:lock"
+    if _acquire_lock(_autopop_lock_key, ttl_seconds=60):
+        try:
+            _playbook_text = (snap.ai_playbook or "").strip() if snap else ""
+            _company = session.company_name or "your company"
+            _patterns = scoring_context.get("patterns", [])
+            _severity_days = {"Critical": 14, "High": 28, "Medium": 42}
+
+            # Try 90%: extract ~4 tasks from AI playbook
+            from .ai_credits import resolve_account_for_session
+            _ai_tasks = extract_tasks_from_playbook(
+                _playbook_text, _company, n=4, account=resolve_account_for_session(session)
+            ) if _playbook_text else []
+
+            if _ai_tasks:
+                _default_due = timezone.now().date() + timedelta(days=21)
+                for _t in _ai_tasks:
+                    ActionItem.objects.create_deduped(session=session, note=_t, status="todo", due_date=_default_due)
+                # 10%: first quick_win sentence from highest-severity pattern
+                if _patterns:
+                    _top_pat = _patterns[0]
+                    _qw = (_top_pat.get("quick_win") or "").strip()
+                    _first = re.split(r'(?<=[.!?])\s+', _qw)[0].strip() if _qw else ""
+                    _due = timezone.now().date() + timedelta(days=_severity_days.get(_top_pat["severity"], 28))
+                    _first_words = set(_first.lower().split()) if _first else set()
+                    _too_similar = any(
+                        len(_first_words & set(_t.lower().split())) / max(len(_first_words), 1) > 0.6
+                        for _t in _ai_tasks
+                    )
+                    if _first and len(_first) <= 240 and not _too_similar:
+                        ActionItem.objects.create_deduped(session=session, note=_first, status="todo", due_date=_due)
+            else:
+                # Fallback: all scoring engine quick_win sentences
+                for _pat in _patterns:
+                    _due = timezone.now().date() + timedelta(days=_severity_days.get(_pat["severity"], 28))
+                    _qw = (_pat.get("quick_win") or "").strip()
+                    for _s in [s.strip() for s in re.split(r'(?<=[.!?])\s+', _qw) if s.strip()]:
+                        if len(_s) <= 240:
+                            ActionItem.objects.create_deduped(session=session, note=_s, status="todo", due_date=_due)
+        finally:
+            _release_lock(_autopop_lock_key)

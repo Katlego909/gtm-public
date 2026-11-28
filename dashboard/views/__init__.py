@@ -99,6 +99,7 @@ from .pages import (
     profile,
     settings_view,
 )
+from .report import assessment_report
 from .notifications import (
     notification_dropdown,
     notification_mark_read,

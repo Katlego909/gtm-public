@@ -1,6 +1,3 @@
-{% extends "gtm/base.html" %}
-{% block content %}
-
 <!-- Page Header -->
 <div class="mb-6 sm:mb-8 text-center px-4">
   <h1 class="text-2xl sm:text-3xl font-bold mb-2 text-gray-900">
@@ -115,8 +112,8 @@
             </p>
         </div>
 
-          <a href="{% url 'dashboard' %}?agent_session={{ session.uuid }}&prompt=action-plan"
-             hx-get="{% url 'dashboard' %}?agent_session={{ session.uuid }}&prompt=action-plan"
+          <a href="{% url 'agent_hub' %}?agent_session={{ session.uuid }}&prompt=action-plan"
+             hx-get="{% url 'agent_hub' %}?agent_session={{ session.uuid }}&prompt=action-plan"
              hx-target="#main-content"
              hx-select="#main-content"
              hx-swap="innerHTML"
@@ -138,7 +135,7 @@
 {% endif %}
 
 {% if band %}
-    <div class="app-card p-4 sm:p-6 lg:p-8 mt-6 sm:mt-8 reveal">
+    <div id="next-moves" class="app-card p-4 sm:p-6 lg:p-8 mt-6 sm:mt-8 scroll-mt-24 reveal">
         <!-- Header with icon -->
         <div class="app-section-header mb-4 sm:mb-6 pb-4 sm:pb-5 border-b border-gray-200">
             <div class="app-icon-badge app-icon-badge--solid flex-shrink-0">
@@ -158,7 +155,7 @@
             </div>
         </div>
 
-        {% include "gtm/partials/next_moves_content.html" with ai_playbook_html=ai_playbook_html band_actions_html=band_actions_html failed=next_moves_failed poll_url=next_moves_poll_url company_name=session.company_name %}
+        {% include "gtm/partials/next_moves_content.html" with ai_playbook_html=ai_playbook_html band_actions_html=band_actions_html failed=next_moves_failed poll_url=next_moves_poll_url company_name=session.company_name enrichment_url=enrichment_url %}
     </div>
 {% endif %}
 
@@ -179,7 +176,7 @@
 
 {% include "gtm/partials/results/weakest_questions.html" %}
 
-<div class="mt-6 flex flex-col sm:flex-row gap-2 sm:gap-3 px-2 sm:px-0">
+<div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3 px-2 sm:px-0">
     <a href="{% url 'gtm:assessment_step' session.uuid total_steps %}"
        hx-get="{% url 'gtm:assessment_step' session.uuid total_steps %}"
        hx-target="#main-content"
@@ -187,12 +184,11 @@
        hx-swap="innerHTML"
        hx-push-url="true"
        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border border-gray-300 text-sm sm:text-base font-semibold hover:bg-gray-50 transition">
-      <i class="fas fa-arrow-left"></i>
       <span>Back to Delivery</span>
     </a>
 
-    <a href="{% url 'dashboard' %}?agent_session={{ session.uuid }}"
-       hx-get="{% url 'dashboard' %}?agent_session={{ session.uuid }}"
+    <a href="{% url 'agent_hub' %}?agent_session={{ session.uuid }}"
+       hx-get="{% url 'agent_hub' %}?agent_session={{ session.uuid }}"
        hx-target="#main-content"
        hx-select="#main-content"
        hx-swap="innerHTML"
@@ -204,8 +200,8 @@
       <span>Ask AI Assistant</span>
     </a>
 
-    <a href="{% url 'dashboard' %}?agent_session={{ session.uuid }}&prompt=action-plan"
-       hx-get="{% url 'dashboard' %}?agent_session={{ session.uuid }}&prompt=action-plan"
+    <a href="{% url 'agent_hub' %}?agent_session={{ session.uuid }}&prompt=action-plan"
+       hx-get="{% url 'agent_hub' %}?agent_session={{ session.uuid }}&prompt=action-plan"
        hx-target="#main-content"
        hx-select="#main-content"
        hx-swap="innerHTML"
@@ -214,9 +210,15 @@
       Run Execution Agent
     </a>
 
-    <div id="playbook-footer-action" class="flex-1 sm:flex-none">
-        {% include "gtm/partials/playbook_footer_status.html" with session=session ready=snap.ai_playbook %}
-    </div>
+    <a href="{% url 'tasks_board' %}"
+       hx-get="{% url 'tasks_board' %}"
+       hx-target="#main-content"
+       hx-select="#main-content"
+       hx-swap="innerHTML"
+       hx-push-url="true"
+       class="flex-1 sm:flex-none inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border border-gray-300 text-sm sm:text-base font-semibold hover:bg-gray-50 transition">
+      View tasks
+    </a>
 
     <a href="{% url 'gtm:download' session.uuid %}" class="flex-1 sm:flex-none inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border border-gray-300 text-sm sm:text-base font-semibold hover:bg-gray-50 transition">
       <span class="hidden sm:inline">Download Report (PDF)</span>
@@ -240,5 +242,3 @@
     };
   });
 </script>
-
-{% endblock %}

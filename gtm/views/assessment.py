@@ -50,7 +50,6 @@ from .helpers import (
     _get_template,
     _is_htmx,
     _remember_session,
-    require_action_ownership,
     require_session_ownership,
 )
 
@@ -213,7 +212,7 @@ def assessment_step(request, session_id, step: int):
     steps = _paginated_questions(session)
     total_steps = len(steps)
     if total_steps == 0:
-        return redirect("gtm:results", session_id=session.uuid)
+        return redirect("assessment_report", session_id=session.uuid)
 
     # Do not allow skipping past the first incomplete step
     required_step = _first_incomplete_step(session)
@@ -286,7 +285,7 @@ def assessment_step(request, session_id, step: int):
             session.save(update_fields=["current_step", "is_completed", "workspace"])
 
             if next_step > total_steps:
-                return redirect("gtm:results", session_id=session.uuid)
+                return redirect("assessment_report", session_id=session.uuid)
             
             # For non-final steps, we still compute score for the progress bar or snapshot
             cat_scores, overall = _compute_scores(session)

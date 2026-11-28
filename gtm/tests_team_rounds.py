@@ -123,7 +123,7 @@ class TeamRoundViewTests(TeamRoundSetup):
         self.client.force_login(self.admin)
         response = self.client.post(reverse("team_round_close", args=[self.workspace.id, team_round.pk]))
         team_round.refresh_from_db()
-        self.assertRedirects(response, reverse("gtm:results", args=[team_round.consensus_session.uuid]),
+        self.assertRedirects(response, reverse("assessment_report", args=[team_round.consensus_session.uuid]),
                              fetch_redirect_response=False)
         self.client.force_login(self.viewer)
         page = self.client.get(detail_url)
